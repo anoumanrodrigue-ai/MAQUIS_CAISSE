@@ -1,0 +1,10 @@
+{
+  "name": "Maquis Caisse Abidjan",
+  "short_name": "Maquis Caisse",
+  "description": "Gestion visuelle des tables, boissons et additions hors-ligne",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#d97706",
+  "orientation": "portrait"
+}
