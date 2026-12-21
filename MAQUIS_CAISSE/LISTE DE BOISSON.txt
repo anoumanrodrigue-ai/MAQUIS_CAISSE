@@ -1,0 +1,38 @@
+Boisson	         prix
+
+Bock 100	 800 CFA 
+Bock 65	         600 CFA 
+Beaufort 50	 600 CFA 
+Chill 50	 500 CFA 
+Castel 50	 600 CFA 
+Racine 50	 600 CFA 
+Racine Forte	 600 CFA 
+Doppel 50	 600 CFA 
+Tequila 50	 600 CFA 
+World Cola	 500 CFA 
+Coco Cola	 600 CFA 
+Fanta	         600 CFA 
+Fanta Coktail	 600 CFA 
+Youki Orange	 500 CFA 
+Youki Tonic	 500 CFA 
+Youki Moka Café	 500 CFA 
+Youki Coktail	 500 CFA 
+Youzou	         500 CFA 
+Bock 33	         500 CFA 
+Beaufort 33	 500 CFA 
+Racine 33	 500 CFA 
+Doppel 33	 500 CFA 
+Doppel Enegie	 500 CFA 
+Guiness 33	 800 CFA 
+Malta Guiness 33 500 CFA 
+Ivoire Bleu 60	 500 CFA 
+Ivoire Black 60	 600 CFA 
+Desperado 33	 600 CFA 
+Rihno 33	 500 CFA 
+Heineken 33	 600 CFA 
+Codys Biere	 600 CFA 
+Codys Biere bleu 600 CFA 
+Codys Energie	 500 CFA 
+Vody	         600 CFA 
+Vin Valpiere 100 2000 CFA 
+Vin Valpiere 50	 1000 CFA 
