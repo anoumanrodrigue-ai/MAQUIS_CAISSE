@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maquis Caisse Abidjan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#d97706">
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      #print-ticket { display: block !important; width: 100%; max-width: 80mm; margin: 0 auto; }
+    }
+    #print-ticket { display: none; }
+    body { -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="no-print bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-amber-600 flex items-center justify-center text-xl shadow">🍺</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight text-amber-400">Maquis Caisse Abidjan</h1>
+          <p class="text-[11px] text-slate-400">Gestion visuelle • Stock • 100% Hors-ligne</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="exportData()" title="Exporter / Sauvegarder la caisse" class="hidden sm:flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+          💾 Sauvegarder
+        </button>
+        <button onclick="switchTab('tables')" id="tab-tables" class="tab-btn bg-amber-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">Tables</button>
+        <button onclick="switchTab('catalog')" id="tab-catalog" class="tab-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-2 rounded-lg">Boissons</button>
+        <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-2 rounded-lg">Stock</button>
+        <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-2 rounded-lg">Caisse</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-3 py-4">
+
+    <!-- VUE 1: TABLES -->
+    <section id="view-tables" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs text-slate-400" id="tables-stats"></div>
+        <button onclick="addTable()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+          + Ajouter une table
+        </button>
+      </div>
+
+      <div id="tables-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- VUE 2: CATALOGUE & COMMANDE DE LA TABLE -->
+    <section id="view-catalog" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold text-amber-400" id="active-table-label">Aucune table sélectionnée</span>
+          <input type="text" id="active-table-note" onchange="updateTableNote(this.value)" placeholder="Nom / repère client..." class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-40" />
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="speakCurrentTotal()" class="bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-1.5 rounded-lg text-sm font-bold" title="Lire le total">🔊</button>
+          <button onclick="openInvoiceModal()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+            Facture (<span id="active-table-total">0 F</span>)
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="cat-filters">
+          <button onclick="setCatFilter('Tous')" class="cat-btn bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full">Tous</button>
+          <button onclick="setCatFilter('Bières')" class="cat-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">Bières</button>
+          <button onclick="setCatFilter('Sucreries')" class="cat-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">Sucreries / Eau</button>
+          <button onclick="setCatFilter('Spiritueux')" class="cat-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">Vins / Whisky</button>
+        </div>
+        <button onclick="openAddProductModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+          + Ajouter un article
+        </button>
+      </div>
+
+      <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- VUE 3: GESTION DU STOCK -->
+    <section id="view-stock" class="hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Total unités en stock</p>
+          <p class="text-2xl font-bold text-emerald-400 mt-1" id="stock-total-units">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Valeur marchande du stock</p>
+          <p class="text-2xl font-bold text-amber-400 mt-1" id="stock-total-value">0 F CFA</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Articles en alerte (≤ 5)</p>
+          <p class="text-2xl font-bold text-rose-400 mt-1" id="stock-low-count">0</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="stock-cat-filters">
+          <button onclick="setStockCatFilter('Tous')" class="stock-cat-btn bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full">Tous</button>
+          <button onclick="setStockCatFilter('Bières')" class="stock-cat-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">Bières</button>
+          <button onclick="setStockCatFilter('Sucreries')" class="stock-cat-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">Sucreries / Eau</button>
+          <button onclick="setStockCatFilter('Spiritueux')" class="stock-cat-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full">Vins / Whisky</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="stock-search" oninput="renderStock()" placeholder="Rechercher une boisson..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white w-44" />
+          <button onclick="openAddProductModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Article</button>
+        </div>
+      </div>
+
+      <div id="stock-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- VUE 4: BILAN DE CAISSE & SAUVEGARDE -->
+    <section id="view-summary" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Sauvegarde & Transfert Hors-ligne</h2>
+          <p class="text-xs text-slate-400">Exportez vos tables, stocks, ventes et photos réelles vers un autre smartphone.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportData()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg flex items-center gap-1.5">
+            💾 Exporter / Sauvegarder
+          </button>
+          <label class="cursor-pointer bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg flex items-center gap-1.5">
+            📂 Importer / Restaurer
+            <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Total encaissé</p>
+          <p class="text-2xl font-bold text-emerald-400 mt-1" id="sum-revenue">0 F CFA</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Additions réglées</p>
+          <p class="text-2xl font-bold text-amber-400 mt-1" id="sum-count">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Tables en cours</p>
+          <p class="text-2xl font-bold text-sky-400 mt-1" id="sum-open">0 F CFA</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">Historique des encaissements</h3>
+          <button onclick="resetDay()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">Clôturer / Vider le jour</button>
+        </div>
+        <div id="history-list" class="divide-y divide-slate-800 text-sm"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL FACTURE -->
+  <div id="invoice-modal" class="no-print hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div>
+          <h2 class="font-bold text-base text-amber-400" id="inv-title">Addition</h2>
+          <p class="text-xs text-slate-400" id="inv-note"></p>
+        </div>
+        <button onclick="closeInvoiceModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div id="inv-items" class="space-y-2 text-sm"></div>
+
+      <div class="border-t border-slate-800 pt-3 flex items-center justify-between">
+        <span class="font-bold text-slate-300">TOTAL</span>
+        <div class="flex items-center gap-2">
+          <span class="text-xl font-extrabold text-amber-400" id="inv-total">0 F CFA</span>
+          <button onclick="speakCurrentTotal()" class="bg-slate-800 px-2.5 py-1 rounded-lg text-amber-400">🔊</button>
+        </div>
+      </div>
+
+      <!-- Calculateur de billets cliquables -->
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">Reçu du client : <strong class="text-white" id="inv-given">0 F</strong></span>
+          <button onclick="clearGiven()" class="text-rose-400 font-semibold">Effacer</button>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5">
+          <button onclick="addBill(500)" class="bg-emerald-900/60 border border-emerald-700 text-emerald-200 rounded-lg py-1.5 text-[11px] font-bold">500</button>
+          <button onclick="addBill(1000)" class="bg-orange-900/60 border border-orange-700 text-orange-200 rounded-lg py-1.5 text-[11px] font-bold">1 000</button>
+          <button onclick="addBill(2000)" class="bg-sky-900/60 border border-sky-700 text-sky-200 rounded-lg py-1.5 text-[11px] font-bold">2 000</button>
+          <button onclick="addBill(5000)" class="bg-teal-900/60 border border-teal-700 text-teal-200 rounded-lg py-1.5 text-[11px] font-bold">5 000</button>
+          <button onclick="addBill(10000)" class="bg-purple-900/60 border border-purple-700 text-purple-200 rounded-lg py-1.5 text-[11px] font-bold">10 000</button>
+        </div>
+        <div class="flex items-center justify-between pt-1 text-sm">
+          <span class="text-slate-400">Monnaie à rendre</span>
+          <span class="font-bold text-emerald-400" id="inv-change">0 F CFA</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="printInvoice()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl">🖨️ Imprimer</button>
+        <button onclick="copyInvoice()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl">📋 Copier</button>
+      </div>
+      <button onclick="payActiveTable()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm">
+        ✅ Encaisser, déduire le stock & Libérer la table
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL AJOUT PRODUIT -->
+  <div id="add-product-modal" class="no-print hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-amber-400">Nouvel article</h3>
+        <button onclick="closeAddProductModal()" class="text-slate-400 text-xl font-bold">&times;</button>
+      </div>
+      <input type="text" id="new-prod-name" placeholder="Nom (ex: Solibra 65cl)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <input type="number" id="new-prod-price" placeholder="Prix en F CFA" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <input type="number" id="new-prod-stock" placeholder="Stock initial (ex: 24)" value="24" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <select id="new-prod-cat" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+        <option value="Bières">Bières</option>
+        <option value="Sucreries">Sucreries / Eau</option>
+        <option value="Spiritueux">Vins / Whisky</option>
+      </select>
+      <label class="block w-full text-center bg-slate-800 border border-dashed border-slate-600 rounded-lg py-2.5 text-xs text-slate-300 cursor-pointer">
+        📷 Prendre une photo (optionnel)
+        <input type="file" accept="image/*" capture="environment" id="new-prod-photo" class="hidden" />
+      </label>
+      <button onclick="saveNewProduct()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl text-sm">Enregistrer</button>
+    </div>
+  </div>
+
+
+  <!-- MODAL MODIFICATION IMAGE BOISSON -->
+  <div id="img-edit-modal" class="no-print hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div>
+          <h3 class="font-bold text-amber-400">Modifier l'image</h3>
+          <p class="text-xs text-slate-400" id="img-edit-name"></p>
+        </div>
+        <button onclick="closeImageEditorModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <input type="hidden" id="img-edit-id" />
+      <div class="flex justify-center">
+        <img id="img-edit-preview" src="" alt="Aperçu" class="w-40 h-40 rounded-2xl object-cover bg-slate-800 border border-slate-700" />
+      </div>
+      <div class="space-y-2">
+        <label class="block w-full text-center bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">
+          📷 Ajouter / Remplacer par une photo
+          <input type="file" accept="image/*" id="img-edit-file" onchange="handleImageEditUpload(event)" class="hidden" />
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="resetProductDefaultImage()" class="bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold py-2 rounded-xl text-xs border border-slate-700">
+            ↺ Visuel d'origine
+          </button>
+          <button onclick="removeProductImage()" class="bg-slate-800 hover:bg-rose-950 text-rose-400 font-bold py-2 rounded-xl text-xs border border-slate-700">
+            🗑️ Supprimer l'image
+          </button>
+        </div>
+      </div>
+      <button onclick="closeImageEditorModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 rounded-xl text-xs">Fermer</button>
+    </div>
+  </div>
+
+  <!-- ZONE IMPRESSION -->
+  <div id="print-ticket" class="p-4 font-mono text-xs text-black"></div>
+
+  <script>
+    const STORAGE_KEY = 'maquis_abidjan_pwa_v8';
+
+    function makeRealisticBottleSvg(title, sub, glassColor, capColor, labelBg, labelAccent, labelText, shape) {
+      const isWine = shape === 'wine';
+      const isCan = shape === 'can';
+      if (isCan) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#000" stop-opacity="0.35"/>
+              <stop offset="22%" stop-color="#fff" stop-opacity="0.28"/>
+              <stop offset="52%" stop-color="#000" stop-opacity="0.05"/>
+              <stop offset="82%" stop-color="#fff" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0.45"/>
+            </linearGradient>
+          </defs>
+          <rect width="240" height="240" rx="28" fill="url(#bg)"/>
+          <ellipse cx="120" cy="202" rx="56" ry="12" fill="#000" opacity="0.45"/>
+          <rect x="70" y="38" width="100" height="162" rx="16" fill="${glassColor}"/>
+          <rect x="70" y="38" width="100" height="162" rx="16" fill="url(#metal)"/>
+          <ellipse cx="120" cy="40" rx="48" ry="10" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+          <ellipse cx="120" cy="39" rx="34" ry="6" fill="#94a3b8"/>
+          <rect x="74" y="78" width="92" height="84" rx="10" fill="${labelBg}"/>
+          <rect x="74" y="78" width="92" height="10" rx="4" fill="${labelAccent}"/>
+          <text x="120" y="116" font-family="Arial,sans-serif" font-size="18" font-weight="900" fill="${labelText}" text-anchor="middle">${title}</text>
+          <text x="120" y="140" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="${labelText}" opacity="0.85" text-anchor="middle">${sub}</text>
+        </svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+      const neckTop = isWine ? 26 : 22;
+      const bodyTop = isWine ? 92 : 84;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+          <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#000" stop-opacity="0.35"/>
+            <stop offset="25%" stop-color="#fff" stop-opacity="0.32"/>
+            <stop offset="55%" stop-color="#000" stop-opacity="0.06"/>
+            <stop offset="85%" stop-color="#fff" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0.45"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" rx="28" fill="url(#bg)"/>
+        <ellipse cx="120" cy="212" rx="54" ry="10" fill="#000" opacity="0.45"/>
+        <rect x="103" y="${neckTop}" width="34" height="16" rx="4" fill="${capColor}"/>
+        <rect x="106" y="${neckTop+14}" width="28" height="${bodyTop-neckTop}" fill="${glassColor}"/>
+        <path d="M106 ${bodyTop-14} C84 ${bodyTop+6} 74 ${bodyTop+16} 74 ${bodyTop+36} L74 198 C74 206 82 212 92 212 L148 212 C158 212 166 206 166 198 L166 ${bodyTop+36} C166 ${bodyTop+16} 156 ${bodyTop+6} 134 ${bodyTop-14} Z" fill="${glassColor}"/>
+        <path d="M106 ${bodyTop-14} C84 ${bodyTop+6} 74 ${bodyTop+16} 74 ${bodyTop+36} L74 198 C74 206 82 212 92 212 L148 212 C158 212 166 206 166 198 L166 ${bodyTop+36} C166 ${bodyTop+16} 156 ${bodyTop+6} 134 ${bodyTop-14} Z" fill="url(#shine)"/>
+        <rect x="81" y="124" width="78" height="62" rx="8" fill="${labelBg}" stroke="${labelAccent}" stroke-width="3"/>
+        <text x="120" y="152" font-family="Arial,sans-serif" font-size="14" font-weight="900" fill="${labelText}" text-anchor="middle">${title}</text>
+        <text x="120" y="172" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="${labelAccent}" text-anchor="middle">${sub}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function makeFoodSvg(emoji, bg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <rect width="120" height="120" rx="16" fill="${bg}"/>
+        <text x="60" y="74" font-size="56" text-anchor="middle">${emoji}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'bock100', name: 'Bock 100', price: 800, stock: 24, cat: 'Bières', img: './img/boissons/bock100.webp' },
+      { id: 'bock65', name: 'Bock 65', price: 600, stock: 48, cat: 'Bières', img: './img/boissons/bock65.webp' },
+      { id: 'beaufort50', name: 'Beaufort 50', price: 600, stock: 36, cat: 'Bières', img: './img/boissons/beaufort50.webp' },
+      { id: 'chill50', name: 'Chill 50', price: 500, stock: 36, cat: 'Bières', img: './img/boissons/chill50.webp' },
+      { id: 'castel50', name: 'Castel 50', price: 600, stock: 36, cat: 'Bières', img: './img/boissons/castel50.webp' },
+      { id: 'racine50', name: 'Racine 50', price: 600, stock: 24, cat: 'Bières', img: './img/boissons/racine50.webp' },
+      { id: 'racine_forte', name: 'Racine Forte', price: 600, stock: 24, cat: 'Bières', img: './img/boissons/racine_forte.webp' },
+      { id: 'doppel50', name: 'Doppel 50', price: 600, stock: 24, cat: 'Bières', img: './img/boissons/doppel50.webp' },
+      { id: 'tequila50', name: 'Tequila 50', price: 600, stock: 24, cat: 'Bières', img: './img/boissons/tequila50.webp' },
+      { id: 'bock33', name: 'Bock 33', price: 500, stock: 48, cat: 'Bières', img: './img/boissons/bock33.webp' },
+      { id: 'beaufort33', name: 'Beaufort 33', price: 500, stock: 36, cat: 'Bières', img: './img/boissons/beaufort33.webp' },
+      { id: 'racine33', name: 'Racine 33', price: 500, stock: 24, cat: 'Bières', img: './img/boissons/racine33.webp' },
+      { id: 'doppel33', name: 'Doppel 33', price: 500, stock: 24, cat: 'Bières', img: './img/boissons/doppel33.webp' },
+      { id: 'doppel_energie', name: 'Doppel Energie', price: 500, stock: 24, cat: 'Bières', img: './img/boissons/doppel_energie.webp' },
+      { id: 'guinness33', name: 'Guiness 33', price: 800, stock: 24, cat: 'Bières', img: './img/boissons/guinness33.webp' },
+      { id: 'ivoire_bleu60', name: 'Ivoire Bleu 60', price: 500, stock: 36, cat: 'Bières', img: './img/boissons/ivoire_bleu60.webp' },
+      { id: 'ivoire_black60', name: 'Ivoire Black 60', price: 600, stock: 36, cat: 'Bières', img: './img/boissons/ivoire_black60.webp' },
+      { id: 'desperado33', name: 'Desperado 33', price: 600, stock: 24, cat: 'Bières', img: './img/boissons/desperado33.webp' },
+      { id: 'rihno33', name: 'Rihno 33', price: 500, stock: 24, cat: 'Bières', img: './img/boissons/rihno33.webp' },
+      { id: 'heineken33', name: 'Heineken 33', price: 600, stock: 24, cat: 'Bières', img: './img/boissons/heineken33.webp' },
+      { id: 'codys_biere', name: 'Codys Biere', price: 600, stock: 24, cat: 'Bières', img: './img/boissons/codys_biere.webp' },
+      { id: 'codys_bleu', name: 'Codys Biere bleu', price: 600, stock: 24, cat: 'Bières', img: './img/boissons/codys_bleu.webp' },
+      { id: 'codys_energie', name: 'Codys Energie', price: 500, stock: 24, cat: 'Bières', img: './img/boissons/codys_energie.webp' },
+      { id: 'world_cola', name: 'World Cola', price: 500, stock: 48, cat: 'Sucreries', img: './img/boissons/world_cola.webp' },
+      { id: 'coco_cola', name: 'Coco Cola', price: 600, stock: 48, cat: 'Sucreries', img: './img/boissons/coco_cola.webp' },
+      { id: 'fanta', name: 'Fanta', price: 600, stock: 48, cat: 'Sucreries', img: './img/boissons/fanta.webp' },
+      { id: 'fanta_coktail', name: 'Fanta Coktail', price: 600, stock: 36, cat: 'Sucreries', img: './img/boissons/fanta_coktail.webp' },
+      { id: 'youki_orange', name: 'Youki Orange', price: 500, stock: 36, cat: 'Sucreries', img: './img/boissons/youki_orange.webp' },
+      { id: 'youki_tonic', name: 'Youki Tonic', price: 500, stock: 36, cat: 'Sucreries', img: './img/boissons/youki_tonic.webp' },
+      { id: 'youki_moka', name: 'Youki Moka Café', price: 500, stock: 24, cat: 'Sucreries', img: './img/boissons/youki_moka.webp' },
+      { id: 'youki_coktail', name: 'Youki Coktail', price: 500, stock: 36, cat: 'Sucreries', img: './img/boissons/youki_coktail.webp' },
+      { id: 'youzou', name: 'Youzou', price: 500, stock: 36, cat: 'Sucreries', img: './img/boissons/youzou.webp' },
+      { id: 'malta_guinness33', name: 'Malta Guiness 33', price: 500, stock: 36, cat: 'Sucreries', img: './img/boissons/malta_guinness33.webp' },
+      { id: 'vody', name: 'Vody', price: 600, stock: 24, cat: 'Spiritueux', img: './img/boissons/vody.webp' },
+      { id: 'vin_valpiere100', name: 'Vin Valpiere 100', price: 2000, stock: 12, cat: 'Spiritueux', img: './img/boissons/vin_valpiere100.webp' },
+      { id: 'vin_valpiere50', name: 'Vin Valpiere 50', price: 1000, stock: 18, cat: 'Spiritueux', img: './img/boissons/vin_valpiere50.webp' }
+    ];
+
+    const DEFAULT_TABLES = [
+      { id: 1, name: 'Table 1', note: '', cart: {} }
+    ];
+
+    let state = loadState();
+    let activeTableId = 1;
+    let catFilter = 'Tous';
+    let stockCatFilter = 'Tous';
+    let givenAmount = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('maquis_abidjan_pwa_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.products) {
+            parsed.products = parsed.products.filter(p => p.cat !== 'Grillades');
+            parsed.products.forEach(p => {
+              if (typeof p.stock !== 'number' || Number.isNaN(p.stock)) p.stock = 0;
+              p.casierSize = getCasierSize(p);
+              if (!p.img) p.img = `./img/boissons/${p.id}.webp`;
+            });
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return { tables: DEFAULT_TABLES, products: DEFAULT_PRODUCTS, history: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getCasierSize(p) {
+      if (!p) return 24;
+      if (typeof p.casierSize === 'number' && p.casierSize > 0) return p.casierSize;
+      const name = (p.name || '').toLowerCase();
+      if (
+        name.includes('vody') ||
+        name.includes('codys')
+      ) return 24;
+      if (
+        name.includes('100') ||
+        name.includes('65') ||
+        name.includes('60') ||
+        name.includes('50') ||
+        name.includes('forte') ||
+        name.includes('vin') ||
+        name.includes('whisky')
+      ) return 12;
+      return 24;
+    }
+
+    function formatStockWithCasiers(p) {
+      const s = p.stock || 0;
+      const cs = getCasierSize(p);
+      if (s <= 0) return 'Rupture';
+      const casiers = Math.floor(s / cs);
+      const reste = s % cs;
+      if (casiers > 0 && reste > 0) return `${s} (${casiers} cas. + ${reste})`;
+      if (casiers > 0) return `${s} (${casiers} casier${casiers > 1 ? 's' : ''})`;
+      return `${s} en stock`;
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('fr-FR') + ' F';
+    }
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'fr-FR';
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function getTableTotal(table) {
+      return Object.entries(table.cart || {}).reduce((sum, [pid, qty]) => {
+        const p = state.products.find(x => x.id === pid);
+        return sum + (p ? p.price * qty : 0);
+      }, 0);
+    }
+
+    function switchTab(tab) {
+      ['tables', 'catalog', 'stock', 'summary'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        btn.className = t === tab
+          ? 'tab-btn bg-amber-600 text-white text-xs font-semibold px-3 py-2 rounded-lg'
+          : 'tab-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-2 rounded-lg';
+      });
+      if (tab === 'tables') renderTables();
+      if (tab === 'catalog') renderCatalog();
+      if (tab === 'stock') renderStock();
+      if (tab === 'summary') renderSummary();
+    }
+
+    function setCatFilter(c) {
+      catFilter = c;
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        const match = b.textContent.startsWith(c) || (c === 'Tous' && b.textContent === 'Tous');
+        b.className = match
+          ? 'cat-btn bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full'
+          : 'cat-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full';
+      });
+      renderCatalog();
+    }
+
+    function setStockCatFilter(c) {
+      stockCatFilter = c;
+      document.querySelectorAll('.stock-cat-btn').forEach(b => {
+        const match = b.textContent.startsWith(c) || (c === 'Tous' && b.textContent === 'Tous');
+        b.className = match
+          ? 'stock-cat-btn bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full'
+          : 'stock-cat-btn bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-full';
+      });
+      renderStock();
+    }
+
+    function addTable() {
+      const nextId = state.tables.reduce((max, t) => Math.max(max, t.id || 0), 0) + 1;
+      state.tables.push({ id: nextId, name: `Table ${nextId}`, note: '', cart: {} });
+      saveState();
+      renderTables();
+    }
+
+    function renderTables() {
+      const grid = document.getElementById('tables-grid');
+      if (!Array.isArray(state.tables) || state.tables.length === 0) {
+        state.tables = [{ id: 1, name: 'Table 1', note: '', cart: {} }];
+        saveState();
+      }
+      const occupied = state.tables.filter(t => getTableTotal(t) > 0).length;
+      document.getElementById('tables-stats').textContent = `${occupied} occupée(s) / ${state.tables.length} table(s)`;
+
+      grid.innerHTML = state.tables.map(t => {
+        const total = getTableTotal(t);
+        const isBusy = total > 0;
+        return `
+          <button onclick="openTable(${t.id})" class="text-left rounded-2xl p-3.5 border transition active:scale-95 ${
+            isBusy
+              ? 'bg-amber-950/50 border-amber-500/70'
+              : 'bg-slate-900 border-slate-800 hover:border-emerald-500/60'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-white">${t.name}</span>
+              <span class="w-2.5 h-2.5 rounded-full ${isBusy ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+            </div>
+            ${t.note ? `<p class="text-[11px] text-sky-300 truncate mt-1">👤 ${t.note}</p>` : ''}
+            <p class="mt-2 font-extrabold text-sm ${isBusy ? 'text-amber-400' : 'text-emerald-400'}">
+              ${isBusy ? fmt(total) + ' CFA' : 'Libre'}
+            </p>
+          </button>`;
+      }).join('');
+    }
+
+    function openTable(id) {
+      activeTableId = id;
+      switchTab('catalog');
+    }
+
+    function updateTableNote(val) {
+      const t = state.tables.find(x => x.id === activeTableId);
+      if (t) { t.note = val; saveState(); }
+    }
+
+    function renderCatalog() {
+      const t = state.tables.find(x => x.id === activeTableId) || state.tables[0];
+      activeTableId = t.id;
+      document.getElementById('active-table-label').textContent = t.name;
+      document.getElementById('active-table-note').value = t.note || '';
+      document.getElementById('active-table-total').textContent = fmt(getTableTotal(t));
+
+      const grid = document.getElementById('products-grid');
+      const items = state.products.filter(p => catFilter === 'Tous' || p.cat === catFilter);
+      grid.innerHTML = items.map(p => {
+        const qty = (t.cart && t.cart[p.id]) || 0;
+        const stockVal = typeof p.stock === 'number' ? p.stock : 0;
+        const stockBadge = stockVal <= 0
+          ? `<span class="absolute bottom-1.5 left-1.5 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Rupture</span>`
+          : stockVal <= 5
+            ? `<span class="absolute bottom-1.5 left-1.5 bg-orange-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Stock: ${stockVal}</span>`
+            : `<span class="absolute bottom-1.5 left-1.5 bg-slate-900/85 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-700/50">Stock: ${stockVal}</span>`;
+
+        return `
+          <div class="bg-slate-900 border ${qty > 0 ? 'border-amber-500' : 'border-slate-800'} rounded-2xl overflow-hidden flex flex-col">
+            <div class="relative aspect-square bg-slate-800">
+              <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover" />
+              <button onclick="openImageEditorModal('${p.id}')" class="absolute top-1.5 right-1.5 bg-black/75 hover:bg-black text-white rounded-full w-7 h-7 flex items-center justify-center text-xs" title="Ajouter / Remplacer / Supprimer l'image">
+                📷
+              </button>
+              <button onclick="speak('${p.name.replace(/'/g, '')}, ${p.price} francs CFA, stock ${stockVal}')" class="absolute top-1.5 left-1.5 bg-black/70 hover:bg-black text-amber-400 rounded-full w-7 h-7 flex items-center justify-center text-xs" title="Écouter">
+                🔊
+              </button>
+              ${stockBadge}
+              ${qty > 0 ? `<span class="absolute bottom-1.5 right-1.5 bg-amber-600 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">x${qty}</span>` : ''}
+            </div>
+            <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <p class="font-bold text-xs text-white leading-tight">${p.name}</p>
+                <p class="text-xs font-extrabold text-amber-400 mt-0.5">${fmt(p.price)} CFA</p>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="changeQty('${p.id}', -1)" class="bg-slate-800 hover:bg-rose-900/60 text-white font-bold py-1.5 rounded-lg text-sm">-</button>
+                <button onclick="changeQty('${p.id}', 1)" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-1.5 rounded-lg text-sm">+</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function changeQty(pid, delta) {
+      const t = state.tables.find(x => x.id === activeTableId);
+      const p = state.products.find(x => x.id === pid);
+      if (!t || !p) return;
+      if (!t.cart) t.cart = {};
+      const current = t.cart[pid] || 0;
+      const next = current + delta;
+      if (delta > 0 && p.stock <= current) {
+        alert(`Stock insuffisant pour ${p.name} (reste ${p.stock}). Ajoutez du stock dans l'onglet Stock.`);
+        return;
+      }
+      if (next <= 0) delete t.cart[pid];
+      else t.cart[pid] = next;
+      saveState();
+      renderCatalog();
+    }
+
+    function renderStock() {
+      const totalUnits = state.products.reduce((s, p) => s + (p.stock || 0), 0);
+      const totalValue = state.products.reduce((s, p) => s + (p.stock || 0) * p.price, 0);
+      const lowCount = state.products.filter(p => (p.stock || 0) <= 5).length;
+
+      document.getElementById('stock-total-units').textContent = totalUnits;
+      document.getElementById('stock-total-value').textContent = fmt(totalValue) + ' CFA';
+      document.getElementById('stock-low-count').textContent = lowCount;
+
+      const q = (document.getElementById('stock-search')?.value || '').trim().toLowerCase();
+      const items = state.products.filter(p => (stockCatFilter === 'Tous' || p.cat === stockCatFilter) && (!q || p.name.toLowerCase().includes(q)));
+      const list = document.getElementById('stock-list');
+      list.innerHTML = items.map(p => {
+        const s = p.stock || 0;
+        const badgeClass = s <= 0
+          ? 'bg-rose-900/70 text-rose-300 border-rose-700'
+          : s <= 5
+            ? 'bg-orange-900/70 text-orange-300 border-orange-700'
+            : 'bg-emerald-900/60 text-emerald-300 border-emerald-700';
+
+            const cs = getCasierSize(p);
+            return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="openImageEditorModal('${p.id}')" class="relative shrink-0 group" title="Modifier l'image">
+                <img src="${p.img}" alt="${p.name}" class="w-14 h-14 rounded-xl object-cover bg-slate-800 border border-slate-700" />
+                <span class="absolute bottom-0 right-0 bg-black/80 text-white text-[10px] px-1 rounded-tl-md rounded-br-xl">📷</span>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-bold text-sm text-white truncate">${p.name}</p>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${badgeClass}">
+                    ${formatStockWithCasiers(p)}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${p.cat} • ${fmt(p.price)} CFA / unité • 1 casier = ${cs}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="adjustStock('${p.id}', -1)" class="bg-slate-800 hover:bg-rose-900/70 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg">-1</button>
+                <button onclick="adjustStock('${p.id}', 1)" class="bg-slate-800 hover:bg-emerald-900/70 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg">+1</button>
+                <button onclick="adjustStock('${p.id}', ${cs})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg">+${cs} (1 Casier)</button>
+                <button onclick="adjustStock('${p.id}', ${cs * 2})" class="bg-emerald-700/80 hover:bg-emerald-600 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg">+${cs * 2} (2 Cas.)</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <input type="number" id="stock-add-${p.id}" placeholder="Qté" class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white text-center" />
+                <button onclick="addCustomStock('${p.id}')" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">Ajouter</button>
+                <button onclick="editProductPrice('${p.id}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-bold px-2 py-1.5 rounded-lg" title="Modifier le prix">✏️</button>
+                <button onclick="deleteProduct('${p.id}')" class="bg-slate-800 hover:bg-rose-950 text-rose-400 text-xs font-bold px-2 py-1.5 rounded-lg" title="Supprimer">🗑️</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function adjustStock(pid, delta) {
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return;
+      p.stock = Math.max(0, (p.stock || 0) + delta);
+      saveState();
+      renderStock();
+    }
+
+    function editProductPrice(pid) {
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return;
+      const val = prompt(`Nouveau prix pour ${p.name} (en F CFA) :`, p.price);
+      if (val === null) return;
+      const num = parseInt(val, 10);
+      if (!num || num <= 0) { alert('Prix invalide.'); return; }
+      p.price = num;
+      saveState();
+      renderStock();
+    }
+
+    function deleteProduct(pid) {
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return;
+      if (!confirm(`Supprimer ${p.name} du catalogue et du stock ?`)) return;
+      state.products = state.products.filter(x => x.id !== pid);
+      state.tables.forEach(t => { if (t.cart && t.cart[pid]) delete t.cart[pid]; });
+      saveState();
+      renderStock();
+    }
+
+    function addCustomStock(pid) {
+      const input = document.getElementById('stock-add-' + pid);
+      const val = parseInt(input.value, 10);
+      if (!val || val === 0) return;
+      adjustStock(pid, val);
+    }
+
+
+    function getDefaultImageForProduct(pid) {
+      const def = DEFAULT_PRODUCTS.find(x => x.id === pid);
+      if (def) return def.img;
+      return `./img/boissons/${pid}.webp`;
+    }
+
+    function openImageEditorModal(pid) {
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return;
+      document.getElementById('img-edit-id').value = p.id;
+      document.getElementById('img-edit-name').textContent = p.name;
+      document.getElementById('img-edit-preview').src = p.img;
+      document.getElementById('img-edit-file').value = '';
+      document.getElementById('img-edit-modal').classList.remove('hidden');
+    }
+
+    function closeImageEditorModal() {
+      document.getElementById('img-edit-modal').classList.add('hidden');
+    }
+
+    function handleImageEditUpload(event) {
+      const file = event.target.files[0];
+      const pid = document.getElementById('img-edit-id').value;
+      if (!file || !pid) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const p = state.products.find(x => x.id === pid);
+        if (p) {
+          p.img = e.target.result;
+          saveState();
+          document.getElementById('img-edit-preview').src = p.img;
+          renderCatalog();
+          renderStock();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeProductImage() {
+      const pid = document.getElementById('img-edit-id').value;
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return;
+      if (!confirm(`Supprimer l'image actuelle de ${p.name} et afficher un fond vide ?`)) return;
+      p.img = makeFoodSvg('🍾', '#1e293b');
+      saveState();
+      document.getElementById('img-edit-preview').src = p.img;
+      renderCatalog();
+      renderStock();
+    }
+
+    function resetProductDefaultImage() {
+      const pid = document.getElementById('img-edit-id').value;
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return;
+      p.img = getDefaultImageForProduct(p.id);
+      saveState();
+      document.getElementById('img-edit-preview').src = p.img;
+      renderCatalog();
+      renderStock();
+    }
+
+    function captureProductPhoto(event, pid) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const p = state.products.find(x => x.id === pid);
+        if (p) { p.img = e.target.result; saveState(); renderCatalog(); }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function speakCurrentTotal() {
+      const t = state.tables.find(x => x.id === activeTableId);
+      if (!t) return;
+      speak(`${t.name}, total ${getTableTotal(t)} francs CFA`);
+    }
+
+    function openInvoiceModal() {
+      const t = state.tables.find(x => x.id === activeTableId);
+      if (!t) return;
+      givenAmount = 0;
+      document.getElementById('inv-title').textContent = `Addition — ${t.name}`;
+      document.getElementById('inv-note').textContent = t.note ? `Client : ${t.note}` : 'Table libre';
+      const entries = Object.entries(t.cart || {});
+      document.getElementById('inv-items').innerHTML = entries.length === 0
+        ? '<p class="text-slate-400 text-center py-4">Aucune consommation sur cette table.</p>'
+        : entries.map(([pid, qty]) => {
+            const p = state.products.find(x => x.id === pid);
+            if (!p) return '';
+            return `<div class="flex items-center justify-between gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
+              <div class="flex items-center gap-2">
+                <img src="${p.img}" class="w-9 h-9 rounded-lg object-cover" />
+                <div>
+                  <p class="font-semibold text-xs text-white">${p.name}</p>
+                  <p class="text-[11px] text-slate-400">${qty} x ${fmt(p.price)}</p>
+                </div>
+              </div>
+              <span class="font-bold text-xs text-amber-400">${fmt(qty * p.price)}</span>
+            </div>`;
+          }).join('');
+      updateInvoiceNumbers();
+      document.getElementById('invoice-modal').classList.remove('hidden');
+    }
+
+    function closeInvoiceModal() {
+      document.getElementById('invoice-modal').classList.add('hidden');
+    }
+
+    function addBill(val) {
+      givenAmount += val;
+      updateInvoiceNumbers();
+    }
+
+    function clearGiven() {
+      givenAmount = 0;
+      updateInvoiceNumbers();
+    }
+
+    function updateInvoiceNumbers() {
+      const t = state.tables.find(x => x.id === activeTableId);
+      const total = t ? getTableTotal(t) : 0;
+      document.getElementById('inv-total').textContent = fmt(total) + ' CFA';
+      document.getElementById('inv-given').textContent = fmt(givenAmount);
+      const change = givenAmount - total;
+      const el = document.getElementById('inv-change');
+      el.textContent = givenAmount > 0 ? (change >= 0 ? fmt(change) + ' CFA' : 'Manque ' + fmt(-change)) : '0 F CFA';
+      el.className = change >= 0 ? 'font-bold text-emerald-400' : 'font-bold text-rose-400';
+    }
+
+    function payActiveTable() {
+      const t = state.tables.find(x => x.id === activeTableId);
+      const total = getTableTotal(t);
+      if (total <= 0) return;
+
+      // Déduire automatiquement le stock selon les ventes
+      Object.entries(t.cart || {}).forEach(([pid, qty]) => {
+        const p = state.products.find(x => x.id === pid);
+        if (p) {
+          p.stock = Math.max(0, (p.stock || 0) - qty);
+        }
+      });
+
+      state.history.unshift({
+        time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        table: t.name,
+        note: t.note || '',
+        total
+      });
+      t.cart = {};
+      t.note = '';
+      saveState();
+      closeInvoiceModal();
+      speak(`Encaissement validé, ${total} francs CFA, stock mis à jour`);
+      switchTab('tables');
+    }
+
+    function buildTextInvoice() {
+      const t = state.tables.find(x => x.id === activeTableId);
+      const total = getTableTotal(t);
+      let lines = [`MAQUIS CAISSE ABIDJAN`, t.name];
+      if (t.note) lines.push(`Client: ${t.note}`);
+      lines.push('------------------------');
+      Object.entries(t.cart || {}).forEach(([pid, qty]) => {
+        const p = state.products.find(x => x.id === pid);
+        if (p) lines.push(`${qty}x ${p.name} : ${fmt(qty * p.price)}`);
+      });
+      lines.push('------------------------');
+      lines.push(`TOTAL: ${fmt(total)} CFA`);
+      return lines.join('\n');
+    }
+
+    function copyInvoice() {
+      navigator.clipboard?.writeText(buildTextInvoice());
+      alert('Addition copiée !');
+    }
+
+    function printInvoice() {
+      document.getElementById('print-ticket').innerHTML = buildTextInvoice().replace(/\n/g, '<br/>');
+      window.print();
+    }
+
+    function renderSummary() {
+      const rev = state.history.reduce((s, h) => s + h.total, 0);
+      const open = state.tables.reduce((s, t) => s + getTableTotal(t), 0);
+      document.getElementById('sum-revenue').textContent = fmt(rev) + ' CFA';
+      document.getElementById('sum-count').textContent = state.history.length;
+      document.getElementById('sum-open').textContent = fmt(open) + ' CFA';
+      document.getElementById('history-list').innerHTML = state.history.length === 0
+        ? '<p class="text-slate-400 text-xs py-4 text-center">Aucun encaissement enregistré.</p>'
+        : state.history.map(h => `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <p class="font-semibold text-white text-xs">${h.table} ${h.note ? '• ' + h.note : ''}</p>
+              <p class="text-[11px] text-slate-400">${h.time}</p>
+            </div>
+            <span class="font-bold text-emerald-400 text-xs">${fmt(h.total)} CFA</span>
+          </div>`).join('');
+    }
+
+    function resetDay() {
+      if (!confirm('Voulez-vous vraiment vider l’historique de caisse du jour ?')) return;
+      state.history = [];
+      saveState();
+      renderSummary();
+    }
+
+    function openAddProductModal() {
+      document.getElementById('add-product-modal').classList.remove('hidden');
+    }
+    function closeAddProductModal() {
+      document.getElementById('add-product-modal').classList.add('hidden');
+    }
+    function saveNewProduct() {
+      const name = document.getElementById('new-prod-name').value.trim();
+      const price = parseInt(document.getElementById('new-prod-price').value, 10);
+      const stock = parseInt(document.getElementById('new-prod-stock').value, 10) || 0;
+      const cat = document.getElementById('new-prod-cat').value;
+      const file = document.getElementById('new-prod-photo').files[0];
+      if (!name || !price) { alert('Indiquez le nom et le prix.'); return; }
+      const pushProd = (img) => {
+        state.products.push({ id: 'p_' + Date.now(), name, price, stock, cat, img });
+        saveState();
+        closeAddProductModal();
+        renderCatalog();
+      };
+      if (file) {
+        const r = new FileReader();
+        r.onload = e => pushProd(e.target.result);
+        r.readAsDataURL(file);
+      } else {
+        pushProd(makeFoodSvg('🍾', '#1e293b'));
+      }
+    }
+
+    function exportData() {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sauvegarde_maquis_${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      speak('Sauvegarde exportée');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.tables && parsed.products) {
+            state = parsed;
+            saveState();
+            renderSummary();
+            speak('Données restaurées avec succès');
+            alert('Sauvegarde restaurée avec succès !');
+          } else {
+            alert('Fichier invalide.');
+          }
+        } catch (err) {
+          alert('Impossible de lire ce fichier.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    renderTables();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
+</body>
+</html>
