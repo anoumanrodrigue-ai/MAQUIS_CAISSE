@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Maquis Caisse Abidjan — Maître &amp; Serveur</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-950: #020617;
+      --bg-900: #0f172a;
+      --bg-800: #1e293b;
+      --border-800: #1e293b;
+      --border-700: #334155;
+      --text-100: #f1f5f9;
+      --text-300: #cbd5e1;
+      --text-400: #94a3b8;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --emerald-400: #34d399;
+      --emerald-600: #059669;
+      --rose-400: #fb7185;
+      --sky-400: #38bdf8;
+      --purple-200: #e9d5ff;
+      --purple-600: #9333ea;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-950);
+      color: var(--text-100);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-7 { width: 1.75rem; }
+    .h-7 { height: 1.75rem; }
+    .w-9 { width: 2.25rem; }
+    .h-9 { height: 2.25rem; }
+    .w-11 { width: 2.75rem; }
+    .h-11 { height: 2.75rem; }
+    .h-24 { height: 6rem; }
+    .h-44 { height: 11rem; }
+    .h-full { height: 100%; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-4xl { max-width: 56rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      .md\:flex-row { flex-direction: row; }
+      .md\:w-80 { width: 20rem; }
+      .md\:border-t-0 { border-top-width: 0; }
+      .md\:border-l { border-left-width: 1px; border-left-style: solid; border-left-color: var(--border-800); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .bg-slate-950 { background-color: var(--bg-950); }
+    .bg-slate-900 { background-color: var(--bg-900); }
+    .bg-slate-800 { background-color: var(--bg-800); }
+    .bg-amber-500 { background-color: var(--amber-500); }
+    .bg-emerald-600 { background-color: var(--emerald-600); }
+    .bg-sky-600 { background-color: #0284c7; }
+    .bg-purple-600\/20 { background-color: rgba(147, 51, 234, 0.2); }
+    .bg-rose-500\/15 { background-color: rgba(244, 63, 94, 0.15); }
+    .bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
+    .bg-black\/80 { background-color: rgba(0, 0, 0, 0.8); }
+
+    .text-white { color: #ffffff; }
+    .text-slate-950 { color: var(--bg-950); }
+    .text-slate-100 { color: var(--text-100); }
+    .text-slate-300 { color: var(--text-300); }
+    .text-slate-400 { color: var(--text-400); }
+    .text-amber-400 { color: var(--amber-400); }
+    .text-emerald-400 { color: var(--emerald-400); }
+    .text-rose-400 { color: var(--rose-400); }
+    .text-sky-400 { color: var(--sky-400); }
+    .text-purple-200 { color: var(--purple-200); }
+
+    .border { border: 1px solid var(--border-800); }
+    .border-b { border-bottom: 1px solid var(--border-800); }
+    .border-t { border-top: 1px solid var(--border-800); }
+    .border-slate-800 { border-color: var(--border-800); }
+    .border-slate-700 { border-color: var(--border-700); }
+    .border-purple-500\/40 { border-color: rgba(168, 85, 247, 0.4); }
+    .border-amber-500\/50 { border-color: rgba(245, 158, 11, 0.5); }
+
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .text-\[10px\] { font-size: 10px; line-height: 1.25; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.35; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .leading-tight { line-height: 1.25; }
+    .text-center { text-align: center; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-1\.5 { top: 0.375rem; }
+    .left-1\.5 { left: 0.375rem; }
+    .right-1\.5 { right: 0.375rem; }
+    .bottom-1\.5 { bottom: 0.375rem; }
+    .z-50 { z-index: 50; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .object-cover { object-fit: cover; }
+    .hidden { display: none !important; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .divide-y > * + * { border-top: 1px solid var(--border-800); }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: transparent; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input, select, textarea { outline: none; }
+
+    .drink-card {
+      background-color: var(--bg-900);
+      border: 1px solid var(--border-800);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      transition: transform 0.08s ease;
+    }
+    .drink-card:active { transform: scale(0.97); }
+    .cat-btn {
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-900);
+      color: var(--text-300);
+      border: 1px solid var(--border-800);
+    }
+    .cat-btn.active {
+      background: var(--amber-500);
+      color: var(--bg-950);
+      border-color: var(--amber-500);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .badge-stock-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-stock-low { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-stock-out { background: rgba(244, 63, 94, 0.25); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); }
+
+    #qr-canvas-wrap {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas#qr-canvas {
+      display: block;
+      width: 240px;
+      height: 240px;
+      max-width: 100%;
+      image-rendering: pixelated;
+    }
+    video#qr-video {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      background: #000;
+      object-fit: cover;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; inset: 0; background: white; color: black; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête -->
+  <header class="bg-slate-900 border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shrink-0">🍺</div>
+      <div class="min-w-0">
+        <h1 class="font-bold text-sm leading-tight truncate text-white">Maquis Caisse Abidjan</h1>
+        <p class="text-[11px] text-emerald-400 font-medium truncate" id="status-bar">● 100% Hors-ligne • Mode Maître</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="switchView('pos')" id="nav-pos" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950">Tables</button>
+      <button onclick="switchView('stock')" id="nav-stock" class="owner-only px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Stock</button>
+      <button onclick="switchView('summary')" id="nav-summary" class="owner-only px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Journal</button>
+      <button onclick="openShiftQrModal()" id="nav-qr" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white">QR Clôture</button>
+      <button onclick="togglePhotosMode()" id="btn-photos" class="owner-only px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-600/20 text-purple-200 border border-purple-500/40" title="Mode photos">🖼️</button>
+      <button onclick="openRoleModal()" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700" title="Changer de rôle / PIN">🔐</button>
+    </div>
+  </header>
+
+  <!-- VUE 1 : TABLES & COMMANDES (Maître & Serveur) -->
+  <main id="view-pos" class="flex-1 flex flex-col md:flex-row overflow-hidden">
+    <section class="flex-1 flex flex-col overflow-hidden">
+      <div class="px-3 pt-2 pb-2 bg-slate-950 border-b border-slate-800 space-y-2 shrink-0">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="tables-bar"></div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="categories-bar"></div>
+        <input id="search-input" type="text" placeholder="Rechercher une boisson..." oninput="renderCatalog()"
+          class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-sm text-white" />
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-2.5">
+        <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Panier -->
+    <aside class="md:w-80 bg-slate-900 border-t md:border-t-0 md:border-l border-slate-800 flex flex-col shrink-0">
+      <div class="px-3 py-2 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] text-slate-400">Table active</p>
+          <p class="font-bold text-sm text-amber-400 truncate" id="active-table-title">Table 1</p>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="openTableNoteModal()" class="px-2 py-1 rounded bg-slate-800 text-xs text-slate-300" title="Note client">✏️</button>
+          <button onclick="clearActiveTable()" class="px-2 py-1 rounded bg-rose-500/15 text-xs text-rose-400" title="Vider">🗑️</button>
+        </div>
+      </div>
+
+      <div id="cart-items" class="overflow-y-auto p-2.5 space-y-1.5 h-44 flex-1"></div>
+
+      <div class="p-3 border-t border-slate-800 bg-slate-950 space-y-2 shrink-0">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-400">Total table</span>
+          <span class="text-xl font-extrabold text-white" id="cart-total">0 F CFA</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2" id="cart-actions-owner">
+          <button onclick="openPayModal()" id="btn-pay" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">Encaisser</button>
+          <button onclick="printReceipt()" class="py-2.5 rounded-xl bg-slate-800 text-slate-100 font-semibold text-sm">Ticket</button>
+        </div>
+        <button onclick="closeWaiterOrderToShift()" id="btn-waiter-close" class="hidden w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">
+          Envoyer la commande en clôture
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- VUE 2 : STOCK (Maître uniquement) -->
+  <main id="view-stock" class="hidden flex-1 overflow-y-auto p-3">
+    <div class="max-w-4xl mx-auto space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Gestion du Stock (Maître)</h2>
+          <p class="text-xs text-slate-400">Mis à jour par l'encaissement Maître et la synchronisation QR des serveurs.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="exportCatalogJson()" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-200 font-semibold text-xs">Export Catalogue JSON</button>
+          <button onclick="openAddProductModal()" class="px-3 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">+ Nouvel article</button>
+        </div>
+      </div>
+      <div id="stock-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+    </div>
+  </main>
+
+  <!-- VUE 3 : JOURNAL & SYNCHRO QR (Maître uniquement) -->
+  <main id="view-summary" class="hidden flex-1 overflow-y-auto p-3">
+    <div class="max-w-4xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-white">Journal &amp; Synchronisation</h2>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openScanQrModal()" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">📷 Scanner QR Serveur</button>
+          <button onclick="triggerImportJson()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-200 font-semibold">Import JSON</button>
+          <input id="import-json-input" type="file" accept="application/json" class="hidden" onchange="handleImportJson(event)" />
+          <button onclick="exportData()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-200 font-semibold">Export JSON</button>
+          <button onclick="resetAllDay()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-xs text-rose-400 font-semibold">Nouvelle journée</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Total encaissé</p>
+          <p class="text-2xl font-bold text-emerald-400 mt-1" id="sum-revenue">0 F CFA</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Additions réglées</p>
+          <p class="text-2xl font-bold text-amber-400 mt-1" id="sum-count">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Tables en cours</p>
+          <p class="text-2xl font-bold text-sky-400 mt-1" id="sum-open">0 F CFA</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Stockage localStorage</p>
+          <p class="text-2xl font-bold text-purple-200 mt-1" id="sum-storage">0 Ko</p>
+          <p class="text-[11px] text-slate-400 mt-1" id="sum-storage-detail">Caisse : 0 Ko</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <h3 class="text-sm font-bold text-white mb-2">Rapports serveurs synchronisés</h3>
+        <div id="synced-shifts-list" class="divide-y text-sm"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <h3 class="text-sm font-bold text-white mb-2">Historique des encaissements</h3>
+        <div id="history-list" class="divide-y text-sm"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL : RÔLE / PIN PBKDF2 + RÉINITIALISATION -->
+  <div id="modal-role" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-3 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Mode de l'appareil &amp; PIN</h3>
+        <button onclick="closeRoleModal()" class="text-slate-400">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <label class="text-xs text-slate-400">Nom du serveur / appareil</label>
+        <input id="role-device-name" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" placeholder="Ex: Amina - Salle" />
+      </div>
+      <div class="space-y-1.5">
+        <label class="text-xs text-slate-400">PIN Maître (4–8 chiffres, défaut : 1234)</label>
+        <input id="role-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4,8}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" placeholder="PIN propriétaire" />
+        <p id="role-pin-status" class="text-[11px] text-rose-400 min-h-[1rem]"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="activateWaiterRole()" class="py-2.5 rounded-xl bg-slate-800 text-amber-400 font-bold text-xs border border-amber-500/50">Mode Serveur</button>
+        <button onclick="activateOwnerRole()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">Mode Maître</button>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <p class="text-xs font-semibold text-white">Réinitialiser / changer le PIN Maître</p>
+        <input id="reset-current-pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" placeholder="PIN actuel (optionnel si urgence)" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="reset-new-pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" placeholder="Nouveau PIN" />
+          <input id="reset-confirm-pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" placeholder="Confirmer PIN" />
+        </div>
+        <button onclick="handleResetMasterPin()" class="w-full py-2 rounded-lg bg-slate-800 text-amber-400 font-bold text-xs border border-slate-700">Mettre à jour le PIN Maître</button>
+        <p id="reset-pin-feedback" class="text-[11px] text-slate-400 min-h-[1rem]"></p>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800">
+        <label class="text-[11px] text-slate-400 mb-1" style="display:block;">Importer catalogue Maître (JSON)</label>
+        <input type="file" accept="application/json" onchange="handleImportCatalog(event)" class="w-full text-xs text-slate-300" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : QR CLÔTURE (Serveur & Maître) -->
+  <div id="modal-qr-export" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">QR Code de Clôture (ISO/IEC 18004)</h3>
+        <button onclick="closeShiftQrModal()" class="text-slate-400">✕</button>
+      </div>
+      <p class="text-xs text-slate-400" id="qr-shift-summary">0 commande • 0 F CFA</p>
+      <div id="qr-canvas-wrap">
+        <canvas id="qr-canvas" width="240" height="240"></canvas>
+      </div>
+      <p class="text-[11px] text-slate-400 text-center" id="qr-meta-info"></p>
+      <textarea id="qr-payload-text" rows="3" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-[10px] text-slate-300"></textarea>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button onclick="downloadQrPng()" class="py-2 rounded-lg bg-sky-600 text-xs font-bold text-white">PNG QR</button>
+        <button onclick="downloadShiftJson()" class="py-2 rounded-lg bg-slate-800 text-xs font-semibold text-white">JSON</button>
+        <button onclick="copyShiftPayload()" class="py-2 rounded-lg bg-amber-500 text-xs font-bold text-slate-950">Copier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : SCAN QR (Maître) -->
+  <div id="modal-qr-scan" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Scanner QR Serveur</h3>
+        <button onclick="closeScanQrModal()" class="text-slate-400">✕</button>
+      </div>
+      <video id="qr-video" playsinline muted></video>
+      <p class="text-[11px] text-slate-400" id="qr-scan-status">Caméra inactive — ou collez le code JSON ci-dessous.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="startQrCamera()" class="py-2 rounded-lg bg-sky-600 text-white text-xs font-bold">Activer caméra</button>
+        <button onclick="stopQrCamera()" class="py-2 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold">Arrêter caméra</button>
+      </div>
+      <textarea id="qr-paste-input" rows="4" placeholder="Coller ici le contenu JSON ou QR du serveur..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white"></textarea>
+      <button onclick="mergeShiftFromText()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">Fusionner ce rapport</button>
+    </div>
+  </div>
+
+  <!-- MODAL : ENCAISSEMENT -->
+  <div id="modal-pay" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-white">Encaisser</h3>
+        <button onclick="closePayModal()" class="text-slate-400 text-lg">✕</button>
+      </div>
+      <div class="bg-slate-950 rounded-xl p-3 text-center">
+        <p class="text-xs text-slate-400">Montant dû</p>
+        <p class="text-2xl font-extrabold text-amber-400" id="pay-due">0 F CFA</p>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs text-slate-400">Espèces reçues (F CFA)</label>
+        <input id="pay-received" type="number" oninput="updateChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-lg font-bold text-white" />
+        <div class="grid grid-cols-4 gap-1.5" id="quick-cash"></div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+        <span class="text-sm text-slate-300">Monnaie à rendre</span>
+        <span class="text-xl font-bold text-emerald-400" id="pay-change">0 F CFA</span>
+      </div>
+      <button onclick="confirmPayment()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold">Valider l'encaissement</button>
+    </div>
+  </div>
+
+  <!-- MODAL : NOUVEL ARTICLE -->
+  <div id="modal-add-product" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Nouvel article</h3>
+        <button onclick="closeAddProductModal()" class="text-slate-400">✕</button>
+      </div>
+      <input id="new-prod-name" placeholder="Nom (ex: Beaufort 50cl)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="new-prod-price" type="number" placeholder="Prix (F CFA)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+        <input id="new-prod-stock" type="number" placeholder="Stock initial" value="24" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      </div>
+      <select id="new-prod-cat" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+        <option value="Bières">Bières</option>
+        <option value="Sucreries">Sucreries</option>
+        <option value="Alcools & Vins">Alcools &amp; Vins</option>
+        <option value="Eaux">Eaux</option>
+      </select>
+      <div>
+        <label class="text-[11px] text-slate-400 mb-1" style="display:block;">Photo (compressée automatiquement)</label>
+        <input id="new-prod-photo" type="file" accept="image/*" class="w-full text-xs text-slate-300" />
+      </div>
+      <button onclick="saveNewProduct()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">Ajouter au catalogue</button>
+    </div>
+  </div>
+
+  <!-- MODAL : PHOTO PRODUIT -->
+  <div id="modal-image" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white" id="img-edit-title">Photo du produit</h3>
+        <button onclick="closeImageModal()" class="text-slate-400">✕</button>
+      </div>
+      <img id="img-edit-preview" src="" class="w-full h-44 object-cover rounded-xl bg-slate-950 border border-slate-800" />
+      <input type="hidden" id="img-edit-id" />
+      <div>
+        <label class="text-[11px] text-slate-400 mb-1" style="display:block;">Importer une photo (compressée auto)</label>
+        <input type="file" accept="image/*" onchange="handleImageEditUpload(event)" class="w-full text-xs text-slate-300" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="resetProductImage()" class="py-2 rounded-lg bg-slate-800 text-xs text-slate-200 font-semibold">Par défaut</button>
+        <button onclick="closeImageModal()" class="py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Terminé</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    const STORAGE_KEY = 'maquis_caisse_abidjan_offline_v1';
+    const ROLE_KEY = 'maquis_caisse_role_v1';
+    const PIN_HASH_KEY = 'maquis_caisse_owner_pin_pbkdf2_v1';
+    const PIN_ATTEMPTS_KEY = 'maquis_caisse_pin_attempts_v1';
+    const PIN_LOCK_KEY = 'maquis_caisse_pin_lock_v1';
+    const DEFAULT_OWNER_PIN = '1234';
+    const MAX_PIN_ATTEMPTS = 5;
+    const BASE_LOCK_MS = 30_000;
+
+    const FALLBACK_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220" viewBox="0 0 300 220">
+        <rect width="300" height="220" fill="#0f172a"/>
+        <rect x="115" y="45" width="70" height="130" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="4"/>
+        <rect x="135" y="25" width="30" height="22" rx="4" fill="#f59e0b"/>
+        <text x="150" y="122" font-family="sans-serif" font-size="14" font-weight="bold" fill="#fbbf24" text-anchor="middle">MAQUIS</text>
+      </svg>`
+    );
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'bock_65', name: 'Bock Solibra 65cl', price: 600, stock: 48, cat: 'Bières', img: FALLBACK_IMG },
+      { id: 'flag_65', name: 'Flag Spéciale 65cl', price: 700, stock: 36, cat: 'Bières', img: FALLBACK_IMG },
+      { id: 'beaufort_50', name: 'Beaufort Lager 50cl', price: 800, stock: 24, cat: 'Bières', img: FALLBACK_IMG },
+      { id: 'ivoire_65', name: 'Ivoire 65cl', price: 700, stock: 30, cat: 'Bières', img: FALLBACK_IMG },
+      { id: 'heineken_33', name: 'Heineken 33cl', price: 1000, stock: 24, cat: 'Bières', img: FALLBACK_IMG },
+      { id: 'guinness_33', name: 'Guinness 33cl', price: 1000, stock: 24, cat: 'Bières', img: FALLBACK_IMG },
+      { id: 'coca_30', name: 'Coca-Cola 30cl', price: 500, stock: 40, cat: 'Sucreries', img: FALLBACK_IMG },
+      { id: 'fanta_30', name: 'Fanta Orange 30cl', price: 500, stock: 36, cat: 'Sucreries', img: FALLBACK_IMG },
+      { id: 'youki_30', name: 'Youki Cocktail 30cl', price: 500, stock: 24, cat: 'Sucreries', img: FALLBACK_IMG },
+      { id: 'malta_33', name: 'Malta Guinness', price: 600, stock: 24, cat: 'Sucreries', img: FALLBACK_IMG },
+      { id: 'awa_15', name: 'Eau Awa 1,5L', price: 500, stock: 30, cat: 'Eaux', img: FALLBACK_IMG },
+      { id: 'celeste_50', name: 'Eau Céleste 50cl', price: 300, stock: 40, cat: 'Eaux', img: FALLBACK_IMG },
+      { id: 'vieux_pape', name: 'Vin Vieux Pape', price: 4500, stock: 10, cat: 'Alcools & Vins', img: FALLBACK_IMG },
+      { id: 'koutoukou', name: 'Koutoukou (verre)', price: 500, stock: 20, cat: 'Alcools & Vins', img: FALLBACK_IMG },
+    ];
+
+    /* ======================================================================
+       ENCODEUR QR ISO/IEC 18004 (Versions 1..40, Mode Byte UTF-8, ECC M)
+       ====================================================================== */
+    const QR_SPEC_M = [
+      null,
+      [16, 10, 1, 16, 0, 0],     [28, 16, 1, 28, 0, 0],     [44, 26, 1, 44, 0, 0],
+      [64, 18, 2, 32, 0, 0],     [86, 24, 2, 43, 0, 0],     [108, 16, 4, 27, 0, 0],
+      [124, 18, 4, 31, 0, 0],    [154, 22, 2, 38, 2, 39],   [182, 22, 3, 36, 2, 37],
+      [216, 26, 4, 43, 1, 44],   [254, 30, 1, 50, 4, 51],   [290, 22, 6, 36, 2, 37],
+      [334, 22, 8, 37, 1, 38],   [365, 24, 4, 40, 5, 41],   [415, 24, 5, 41, 5, 42],
+      [453, 28, 7, 45, 3, 46],   [507, 28, 10, 46, 1, 47],  [563, 26, 9, 43, 4, 44],
+      [627, 26, 3, 44, 11, 45],  [669, 26, 3, 41, 13, 42],  [714, 26, 17, 42, 0, 0],
+      [782, 28, 17, 46, 0, 0],   [860, 28, 4, 47, 14, 48],  [914, 28, 6, 45, 14, 46],
+      [1000, 28, 8, 47, 13, 48], [1062, 28, 19, 46, 4, 47], [1128, 28, 22, 45, 3, 46],
+      [1193, 28, 3, 45, 23, 46], [1267, 28, 21, 45, 7, 46], [1373, 28, 19, 47, 10, 48],
+      [1455, 28, 2, 46, 29, 47], [1541, 28, 10, 46, 23, 47],[1631, 28, 14, 46, 21, 47],
+      [1725, 28, 14, 46, 23, 47],[1812, 28, 12, 47, 26, 48],[1914, 28, 6, 47, 34, 48],
+      [1992, 28, 29, 46, 14, 47],[2102, 28, 13, 46, 32, 47],[2216, 28, 40, 47, 7, 48],
+      [2334, 28, 18, 47, 31, 48],
+    ];
+    const QR_ALIGN_POS = [
+      null, [],
+      [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+      [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62],
+      [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86],
+      [6, 34, 62, 90], [6, 28, 50, 72, 94], [6, 26, 50, 74, 98], [6, 30, 54, 78, 102], [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110], [6, 30, 58, 86, 114], [6, 34, 62, 90, 118], [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126], [6, 26, 52, 78, 104, 130], [6, 30, 56, 82, 108, 134], [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142], [6, 34, 62, 90, 118, 146], [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154], [6, 28, 54, 80, 106, 132, 158], [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166], [6, 30, 58, 86, 114, 142, 170],
+    ];
+    const QR_REM_BITS = [
+      0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3,
+      4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    ];
+    const qrExp = new Uint8Array(256), qrLog = new Uint8Array(256);
+    let qx = 1;
+    for (let i = 0; i < 255; i++) { qrExp[i] = qx; qrLog[qx] = i; qx <<= 1; if (qx & 0x100) qx ^= 0x11d; }
+    const qrMul = (a, b) => (!a || !b ? 0 : qrExp[(qrLog[a] + qrLog[b]) % 255]);
+    const qrGenCache = new Map();
+    function qrGenPoly(deg) {
+      if (qrGenCache.has(deg)) return qrGenCache.get(deg);
+      let poly = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const f = qrExp[i];
+        for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= qrMul(poly[j], f); }
+        poly = next;
+      }
+      qrGenCache.set(deg, poly);
+      return poly;
+    }
+    function qrRsEncode(data, ecCount) {
+      const gen = qrGenPoly(ecCount);
+      const rem = new Array(ecCount).fill(0);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ rem[0];
+        rem.shift(); rem.push(0);
+        for (let j = 0; j < ecCount; j++) rem[j] ^= qrMul(gen[j + 1], factor);
+      }
+      return rem;
+    }
+    function buildQrMatrix(text) {
+      const bytes = new TextEncoder().encode(text);
+      let version = 0;
+      for (let v = 1; v <= 40; v++) {
+        if (bytes.length * 8 <= QR_SPEC_M[v][0] * 8 - 4 - (v <= 9 ? 8 : 16)) { version = v; break; }
+      }
+      if (!version) return null;
+      const [totalDataCw, ecPerBlock, g1Blocks, g1DataLen, g2Blocks, g2DataLen] = QR_SPEC_M[version];
+      const size = version * 4 + 17;
+      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+      const isFn = Array.from({ length: size }, () => Array(size).fill(false));
+
+      const bits = [];
+      const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, version <= 9 ? 8 : 16);
+      for (const b of bytes) pushBits(b, 8);
+      pushBits(0, Math.min(4, totalDataCw * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let cw = 0; for (let j = 0; j < 8; j++) cw = (cw << 1) | bits[i + j]; dataCw.push(cw);
+      }
+      const pads = [0xec, 0x11];
+      for (let p = 0; dataCw.length < totalDataCw; p++) dataCw.push(pads[p & 1]);
+
+      const dataBlocks = [], eccBlocks = [];
+      let off = 0;
+      for (let b = 0; b < g1Blocks; b++) { const blk = dataCw.slice(off, off + g1DataLen); off += g1DataLen; dataBlocks.push(blk); eccBlocks.push(qrRsEncode(blk, ecPerBlock)); }
+      for (let b = 0; b < g2Blocks; b++) { const blk = dataCw.slice(off, off + g2DataLen); off += g2DataLen; dataBlocks.push(blk); eccBlocks.push(qrRsEncode(blk, ecPerBlock)); }
+
+      const inter = [];
+      const maxLen = Math.max(g1DataLen, g2DataLen);
+      for (let i = 0; i < maxLen; i++) for (const blk of dataBlocks) if (i < blk.length) inter.push(blk[i]);
+      for (let i = 0; i < ecPerBlock; i++) for (const blk of eccBlocks) inter.push(blk[i]);
+
+      const setMod = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { matrix[r][c] = Boolean(v); isFn[r][c] = true; } };
+      const drawFinder = (row, col) => {
+        for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+          const rr = row + r, cc = col + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          setMod(rr, cc, inBox && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)));
+        }
+      };
+      drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+      for (const r of QR_ALIGN_POS[version]) for (const c of QR_ALIGN_POS[version]) {
+        if (isFn[r][c]) continue;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setMod(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (!dr && !dc));
+      }
+      for (let i = 8; i < size - 8; i++) {
+        if (!isFn[6][i]) setMod(6, i, i % 2 === 0);
+        if (!isFn[i][6]) setMod(i, 6, i % 2 === 0);
+      }
+      setMod(size - 8, 8, true);
+      for (let i = 0; i < 9; i++) if (i !== 6) { isFn[8][i] = true; isFn[i][8] = true; }
+      for (let i = 0; i < 8; i++) { isFn[8][size - 1 - i] = true; isFn[size - 1 - i][8] = true; }
+      if (version >= 7) for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { isFn[i][size - 11 + j] = true; isFn[size - 11 + j][i] = true; }
+
+      const finalBits = [];
+      for (const cw of inter) for (let i = 7; i >= 0; i--) finalBits.push((cw >>> i) & 1);
+      for (let i = 0; i < QR_REM_BITS[version]; i++) finalBits.push(0);
+
+      let bIdx = 0, up = true;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col = 5;
+        for (let i = 0; i < size; i++) {
+          const row = up ? size - 1 - i : i;
+          for (let co = 0; co < 2; co++) {
+            const c = col - co;
+            if (!isFn[row][c]) matrix[row][c] = bIdx < finalBits.length ? finalBits[bIdx++] === 1 : false;
+          }
+        }
+        up = !up;
+      }
+
+      const maskFn = [
+        (r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+        (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0, (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+      ];
+      const fmtBits = (m) => { let d = (0b00 << 3) | m, x = d << 10; for (let i = 4; i >= 0; i--) if ((x >>> (i + 10)) & 1) x ^= 0x537 << i; return ((d << 10) | x) ^ 0x5412; };
+      const writeFmt = (m, t) => {
+        const b = fmtBits(m), bit = (k) => ((b >>> (14 - k)) & 1) === 1;
+        [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]].forEach(([r,c],k) => { t[r][c] = bit(k); });
+        for (let i = 0; i < 7; i++) t[size - 1 - i][8] = bit(i);
+        for (let i = 0; i < 8; i++) t[8][size - 8 + i] = bit(7 + i);
+      };
+      const writeVer = (t) => {
+        if (version < 7) return;
+        let x = version << 12; for (let i = 5; i >= 0; i--) if ((x >>> (i + 12)) & 1) x ^= 0x1f25 << i;
+        const vb = (version << 12) | x;
+        for (let i = 0; i < 18; i++) { const dk = ((vb >>> i) & 1) === 1, r = Math.floor(i / 3), c = size - 11 + (i % 3); t[r][c] = dk; t[c][r] = dk; }
+      };
+      const penalty = (m) => {
+        let sc = 0;
+        for (let r = 0; r < size; r++) { let run = 1; for (let c = 1; c < size; c++) { if (m[r][c] === m[r][c-1]) run++; else { if (run >= 5) sc += run - 2; run = 1; } } if (run >= 5) sc += run - 2; }
+        for (let c = 0; c < size; c++) { let run = 1; for (let r = 1; r < size; r++) { if (m[r][c] === m[r-1][c]) run++; else { if (run >= 5) sc += run - 2; run = 1; } } if (run >= 5) sc += run - 2; }
+        for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) { const v = m[r][c]; if (v === m[r][c+1] && v === m[r+1][c] && v === m[r+1][c+1]) sc += 3; }
+        let dk = 0; for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (m[r][c]) dk++;
+        return sc + Math.abs(Math.floor(((dk * 100) / (size * size)) / 5) * 5 - 50) * 2;
+      };
+      let bestSc = Infinity, bestM = null;
+      for (let m = 0; m < 8; m++) {
+        const cand = matrix.map((row, r) => row.map((v, c) => (isFn[r][c] ? v : v ^ maskFn[m](r, c))));
+        writeFmt(m, cand); writeVer(cand);
+        const sc = penalty(cand);
+        if (sc < bestSc) { bestSc = sc; bestM = cand; }
+      }
+      return { matrix: bestM, version, size, byteLength: bytes.length };
+    }
+
+    function drawQrMatrix(canvas, text, options = {}) {
+      const quietZone = options.quietZone ?? 4;
+      const cssSize = options.cssSize ?? 240;
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const res = buildQrMatrix(String(text));
+
+      canvas.style.width = `${cssSize}px`;
+      canvas.style.height = `${cssSize}px`;
+      canvas.width = Math.floor(cssSize * dpr);
+      canvas.height = Math.floor(cssSize * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!res) return null;
+      const { matrix } = res;
+      const totalMod = matrix.length + quietZone * 2;
+      const scale = Math.max(1, Math.floor(Math.min(canvas.width, canvas.height) / totalMod));
+      const rendered = totalMod * scale;
+      const ox = Math.floor((canvas.width - rendered) / 2);
+      const oy = Math.floor((canvas.height - rendered) / 2);
+
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix.length; c++) {
+          if (matrix[r][c]) ctx.fillRect(ox + (c + quietZone) * scale, oy + (r + quietZone) * scale, scale, scale);
+        }
+      }
+      return res;
+    }
+
+    /* ======================================================================
+       SÉCURITÉ PIN MAÎTRE (PBKDF2-SHA256 + ANTI-BRUTEFORCE)
+       ====================================================================== */
+    async function hashPinPbkdf2(pin, saltHex = null) {
+      const salt = saltHex
+        ? Uint8Array.from(saltHex.match(/.{2}/g), h => parseInt(h, 16))
+        : crypto.getRandomValues(new Uint8Array(16));
+      const mat = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const iterations = 150000;
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, mat, 256);
+      const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+      return { salt: hex(salt), hash: hex(bits), iterations };
+    }
+
+    async function ensurePinRecord() {
+      let raw = localStorage.getItem(PIN_HASH_KEY);
+      if (!raw) {
+        const rec = await hashPinPbkdf2(DEFAULT_OWNER_PIN);
+        raw = JSON.stringify(rec);
+        localStorage.setItem(PIN_HASH_KEY, raw);
+      }
+      return JSON.parse(raw);
+    }
+
+    async function verifyOwnerPin(pin) {
+      const rec = await ensurePinRecord();
+      const cand = await hashPinPbkdf2(pin, rec.salt);
+      return cand.hash === rec.hash;
+    }
+
+    function getPinLockRemainingMs() {
+      return Math.max(0, Number(localStorage.getItem(PIN_LOCK_KEY) || 0) - Date.now());
+    }
+
+    function registerPinFailure() {
+      const count = Number(localStorage.getItem(PIN_ATTEMPTS_KEY) || 0) + 1;
+      localStorage.setItem(PIN_ATTEMPTS_KEY, String(count));
+      if (count >= MAX_PIN_ATTEMPTS) {
+        const mult = Math.pow(2, count - MAX_PIN_ATTEMPTS);
+        localStorage.setItem(PIN_LOCK_KEY, String(Date.now() + BASE_LOCK_MS * mult));
+      }
+      return count;
+    }
+
+    async function handleResetMasterPin() {
+      const currentPin = document.getElementById('reset-current-pin').value.trim();
+      const newPin = document.getElementById('reset-new-pin').value.trim();
+      const confirmPin = document.getElementById('reset-confirm-pin').value.trim();
+      const fb = document.getElementById('reset-pin-feedback');
+
+      if (!/^\d{4,8}$/.test(newPin)) { fb.textContent = 'Nouveau PIN : 4 à 8 chiffres.'; return; }
+      if (newPin !== confirmPin) { fb.textContent = 'La confirmation ne correspond pas.'; return; }
+      if (currentPin) {
+        const ok = await verifyOwnerPin(currentPin);
+        if (!ok) { fb.textContent = 'PIN actuel incorrect.'; return; }
+      }
+      const rec = await hashPinPbkdf2(newPin);
+      localStorage.setItem(PIN_HASH_KEY, JSON.stringify(rec));
+      localStorage.removeItem(PIN_ATTEMPTS_KEY);
+      localStorage.removeItem(PIN_LOCK_KEY);
+      document.getElementById('reset-current-pin').value = '';
+      document.getElementById('reset-new-pin').value = '';
+      document.getElementById('reset-confirm-pin').value = '';
+      fb.className = 'text-[11px] text-emerald-400 min-h-[1rem]';
+      fb.textContent = 'PIN Maître mis à jour (PBKDF2).';
+    }
+
+    /* ======================================================================
+       ÉTAT CAISSE MAQUIS
+       ====================================================================== */
+    const createEmptyTable = (id, name) => ({ id, name, note: '', items: {} });
+    const normalizeTablesAndActive = (tables, currentActiveId) => {
+      const list = Array.isArray(tables) && tables.length > 0 ? tables : [createEmptyTable('t1', 'Table 1')];
+      const activeExists = list.some(t => t.id === currentActiveId);
+      return { tables: list, activeTableId: activeExists ? currentActiveId : list[0].id };
+    };
+    const loadRoleConfig = () => {
+      const urlRole = new URLSearchParams(location.search).get('role');
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(ROLE_KEY) || '{}'); } catch (e) {}
+      const role = urlRole === 'waiter' ? 'waiter' : (saved.role === 'waiter' ? 'waiter' : 'owner');
+      const deviceId = saved.deviceId || ('dev_' + Math.random().toString(36).slice(2, 8));
+      const deviceName = saved.deviceName || (role === 'owner' ? 'Propriétaire' : 'Serveur 1');
+      const cfg = { role, deviceId, deviceName };
+      localStorage.setItem(ROLE_KEY, JSON.stringify(cfg));
+      return cfg;
+    };
+    let roleCfg = loadRoleConfig();
+
+    const loadState = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const normalized = normalizeTablesAndActive(parsed.tables, 't1');
+          return {
+            products: Array.isArray(parsed.products) && parsed.products.length > 0 ? parsed.products : DEFAULT_PRODUCTS.map(p => ({ ...p })),
+            tables: normalized.tables,
+            history: Array.isArray(parsed.history) ? parsed.history : [],
+            pendingOrders: Array.isArray(parsed.pendingOrders) ? parsed.pendingOrders : [],
+            syncedShifts: Array.isArray(parsed.syncedShifts) ? parsed.syncedShifts : []
+          };
+        }
+      } catch (e) {}
+      return {
+        products: DEFAULT_PRODUCTS.map(p => ({ ...p })),
+        tables: [
+          createEmptyTable('t1', 'Table 1'), createEmptyTable('t2', 'Table 2'),
+          createEmptyTable('t3', 'Table 3'), createEmptyTable('t4', 'Terrasse 1'),
+          createEmptyTable('t5', 'VIP')
+        ],
+        history: [], pendingOrders: [], syncedShifts: []
+      };
+    };
+
+    let state = loadState();
+    let activeTableId = state.tables[0].id;
+    let activeCategory = 'Toutes';
+    let photosEditMode = false;
+    let qrStream = null, qrScanTimer = null;
+
+    const fmt = (n) => (Number(n) || 0).toLocaleString('fr-FR') + ' F';
+
+    function applyRoleUI() {
+      const isOwner = roleCfg.role === 'owner';
+      document.querySelectorAll('.owner-only').forEach(el => el.classList.toggle('hidden', !isOwner));
+      document.getElementById('cart-actions-owner').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-waiter-close').classList.toggle('hidden', isOwner);
+      document.getElementById('status-bar').textContent = isOwner
+        ? `● 100% Hors-ligne • Mode Maître (${roleCfg.deviceName})`
+        : `● 100% Hors-ligne • Mode Serveur (${roleCfg.deviceName})`;
+      if (!isOwner) { photosEditMode = false; switchView('pos'); }
+    }
+
+    async function compressImageFile(file, { maxSize = 600, quality = 0.72 } = {}) {
+      if (!file || !file.type || !file.type.startsWith('image/')) return FALLBACK_IMG;
+      const readAsDataUrl = () => new Promise((resolve, reject) => {
+        const r = new FileReader(); r.onload = e => resolve(e.target.result); r.onerror = reject; r.readAsDataURL(file);
+      });
+      try {
+        const dataUrl = await readAsDataUrl();
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image(); el.onload = () => resolve(el); el.onerror = reject; el.src = dataUrl;
+        });
+        let { width, height } = img;
+        if (width > maxSize || height > maxSize) {
+          if (width >= height) { height = Math.round((height * maxSize) / width); width = maxSize; }
+          else { width = Math.round((width * maxSize) / height); height = maxSize; }
+        }
+        const canvas = document.createElement('canvas'); canvas.width = Math.max(1, width); canvas.height = Math.max(1, height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return dataUrl;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        let compressed = canvas.toDataURL('image/jpeg', quality);
+        if (compressed.length > 180000 && quality > 0.5) compressed = canvas.toDataURL('image/jpeg', 0.5);
+        return compressed;
+      } catch (err) { return readAsDataUrl(); }
+    }
+
+    function saveState() {
+      const normalized = normalizeTablesAndActive(state.tables, activeTableId);
+      state.tables = normalized.tables; activeTableId = normalized.activeTableId;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (err) { alert('Stockage saturé : exportez un JSON ou supprimez des photos.'); }
+    }
+
+    function getActiveTable() {
+      const normalized = normalizeTablesAndActive(state.tables, activeTableId);
+      state.tables = normalized.tables; activeTableId = normalized.activeTableId;
+      return state.tables.find(t => t.id === activeTableId) || state.tables[0];
+    }
+
+    function getTableTotal(table) {
+      return Object.entries(table.items).reduce((sum, [pid, qty]) => {
+        const p = state.products.find(x => x.id === pid);
+        return sum + (p ? p.price * qty : 0);
+      }, 0);
+    }
+
+    function formatBytesKoMo(bytes) {
+      const kb = bytes / 1024;
+      return kb >= 1024 ? (kb / 1024).toFixed(2).replace('.', ',') + ' Mo' : Math.round(kb) + ' Ko';
+    }
+
+    function getLocalStorageUsage() {
+      let totalChars = 0, appChars = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i), v = localStorage.getItem(k) || '', ec = k.length + v.length;
+          totalChars += ec; if (k === STORAGE_KEY) appChars += ec;
+        }
+      } catch (e) {}
+      return { totalBytes: totalChars * 2, appBytes: appChars * 2 };
+    }
+
+    function switchView(view) {
+      if (roleCfg.role !== 'owner' && (view === 'stock' || view === 'summary')) view = 'pos';
+      ['pos', 'stock', 'summary'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById('nav-' + v);
+        if (btn) btn.className = v === view
+          ? 'owner-only px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950'
+          : 'owner-only px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300';
+      });
+      if (view === 'pos') document.getElementById('nav-pos').className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950';
+      if (view === 'stock') renderStock();
+      if (view === 'summary') renderSummary();
+    }
+
+    function togglePhotosMode() {
+      if (roleCfg.role !== 'owner') return;
+      photosEditMode = !photosEditMode;
+      document.getElementById('btn-photos').className = photosEditMode
+        ? 'owner-only px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950'
+        : 'owner-only px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-600/20 text-purple-200 border border-purple-500/40';
+      renderCatalog();
+    }
+
+    function openRoleModal() {
+      document.getElementById('role-device-name').value = roleCfg.deviceName;
+      document.getElementById('role-pin-input').value = '';
+      document.getElementById('role-pin-status').textContent = '';
+      document.getElementById('reset-pin-feedback').textContent = '';
+      document.getElementById('modal-role').classList.remove('hidden');
+    }
+    function closeRoleModal() { document.getElementById('modal-role').classList.add('hidden'); }
+
+    function activateWaiterRole() {
+      const name = document.getElementById('role-device-name').value.trim() || 'Serveur';
+      roleCfg = { ...roleCfg, role: 'waiter', deviceName: name };
+      localStorage.setItem(ROLE_KEY, JSON.stringify(roleCfg));
+      applyRoleUI(); closeRoleModal();
+    }
+
+    async function activateOwnerRole() {
+      const st = document.getElementById('role-pin-status');
+      const rem = getPinLockRemainingMs();
+      if (rem > 0) { st.textContent = `Bloqué : réessayez dans ${Math.ceil(rem / 1000)} s.`; return; }
+      const pin = document.getElementById('role-pin-input').value.trim();
+      const ok = await verifyOwnerPin(pin);
+      if (!ok) {
+        const c = registerPinFailure();
+        const rem2 = getPinLockRemainingMs();
+        st.textContent = rem2 > 0 ? `Bloqué : ${Math.ceil(rem2 / 1000)} s.` : `PIN incorrect (${c}/${MAX_PIN_ATTEMPTS}).`;
+        return;
+      }
+      localStorage.removeItem(PIN_ATTEMPTS_KEY); localStorage.removeItem(PIN_LOCK_KEY);
+      const name = document.getElementById('role-device-name').value.trim() || 'Propriétaire';
+      roleCfg = { ...roleCfg, role: 'owner', deviceName: name };
+      localStorage.setItem(ROLE_KEY, JSON.stringify(roleCfg));
+      applyRoleUI(); closeRoleModal();
+    }
+
+    function renderTables() {
+      document.getElementById('tables-bar').innerHTML = state.tables.map(t => {
+        const total = getTableTotal(t), active = t.id === activeTableId;
+        return `<button onclick="selectTable('${t.id}')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${active ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900 text-slate-200 border-slate-800'}">${t.name}${total > 0 ? ` <span style="opacity:0.8">• ${fmt(total)}</span>` : ''}</button>`;
+      }).join('') + `<button onclick="addTable()" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-emerald-400 border border-slate-700">+ Table</button>`;
+    }
+    function selectTable(id) { activeTableId = id; renderTables(); renderCart(); }
+    function addTable() {
+      const name = prompt('Nom de la nouvelle table :', 'Table ' + (state.tables.length + 1));
+      if (!name) return;
+      const id = `${roleCfg.deviceId}_t_${Date.now()}`;
+      state.tables.push(createEmptyTable(id, name.trim()));
+      activeTableId = id; saveState(); renderTables(); renderCart();
+    }
+    function renderCategories() {
+      const cats = ['Toutes', ...new Set(state.products.map(p => p.cat))];
+      document.getElementById('categories-bar').innerHTML = cats.map(c => `<button onclick="selectCategory('${c}')" class="cat-btn shrink-0 ${activeCategory === c ? 'active' : ''}">${c}</button>`).join('');
+    }
+    function selectCategory(c) { activeCategory = c; renderCategories(); renderCatalog(); }
+    function renderCatalog() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      const filtered = state.products.filter(p => (activeCategory === 'Toutes' || p.cat === activeCategory) && p.name.toLowerCase().includes(q));
+      document.getElementById('catalog-grid').innerHTML = filtered.map(p => {
+        const out = p.stock <= 0, badgeCls = out ? 'badge-stock-out' : p.stock <= 6 ? 'badge-stock-low' : 'badge-stock-ok';
+        return `<button onclick="${photosEditMode ? `openImageModal('${p.id}')` : `addToCart('${p.id}')`}" class="drink-card ${photosEditMode ? 'border-amber-500/50' : ''}">
+          <div class="relative h-24 w-full bg-slate-950 overflow-hidden">
+            <img src="${p.img || FALLBACK_IMG}" onerror="this.src=FALLBACK_IMG" alt="${p.name}" class="w-full h-full object-cover" />
+            <span class="absolute top-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${badgeCls}">${out ? 'Épuisé' : 'Stock ' + p.stock}</span>
+            ${photosEditMode ? `<span class="absolute bottom-1.5 right-1.5 bg-amber-500 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-md">📷 Changer</span>` : ''}
+          </div>
+          <div class="p-2 flex-1 flex flex-col justify-between gap-1 w-full">
+            <p class="font-semibold text-xs text-white leading-tight line-clamp-2">${p.name}</p>
+            <p class="text-sm font-extrabold text-amber-400">${fmt(p.price)} CFA</p>
+          </div>
+        </button>`;
+      }).join('');
+    }
+    function addToCart(pid) {
+      const p = state.products.find(x => x.id === pid); if (!p) return;
+      const t = getActiveTable(), cur = t.items[pid] || 0;
+      if (roleCfg.role === 'owner' && p.stock > 0 && cur >= p.stock) { alert(`Stock insuffisant pour ${p.name} (${p.stock} restants).`); return; }
+      t.items[pid] = cur + 1; saveState(); renderCart(); renderTables();
+    }
+    function changeQty(pid, delta) {
+      const t = getActiveTable(), next = (t.items[pid] || 0) + delta;
+      if (next <= 0) delete t.items[pid]; else t.items[pid] = next;
+      saveState(); renderCart(); renderTables();
+    }
+    function renderCart() {
+      const t = getActiveTable();
+      document.getElementById('active-table-title').textContent = t.name + (t.note ? ` — ${t.note}` : '');
+      const entries = Object.entries(t.items), container = document.getElementById('cart-items');
+      container.innerHTML = entries.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-8">Aucun article.<br/>Touchez une boisson pour l'ajouter.</p>`
+        : entries.map(([pid, qty]) => {
+          const p = state.products.find(x => x.id === pid); if (!p) return '';
+          return `<div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0"><p class="text-xs font-semibold text-white truncate">${p.name}</p><p class="text-[11px] text-amber-400 font-bold">${fmt(p.price * qty)}</p></div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="changeQty('${pid}', -1)" class="w-7 h-7 rounded-md bg-slate-800 text-white font-bold">−</button>
+              <span class="w-7 text-center text-xs font-bold">${qty}</span>
+              <button onclick="changeQty('${pid}', 1)" class="w-7 h-7 rounded-md bg-amber-500 text-slate-950 font-bold">+</button>
+            </div>
+          </div>`;
+        }).join('');
+      const total = getTableTotal(t);
+      document.getElementById('cart-total').textContent = fmt(total) + ' CFA';
+      document.getElementById('btn-pay').disabled = total === 0;
+      document.getElementById('btn-waiter-close').disabled = total === 0;
+    }
+    function clearActiveTable() {
+      const t = getActiveTable(); if (!Object.keys(t.items).length || !confirm(`Vider la commande de ${t.name} ?`)) return;
+      t.items = {}; saveState(); renderCart(); renderTables();
+    }
+    function openTableNoteModal() {
+      const t = getActiveTable(), note = prompt(`Note / Nom du client pour ${t.name} :`, t.note || '');
+      if (note === null) return; t.note = note.trim(); saveState(); renderCart();
+    }
+    function closeWaiterOrderToShift() {
+      const t = getActiveTable(), total = getTableTotal(t); if (total <= 0) return;
+      const items = Object.entries(t.items).map(([pid, qty]) => { const p = state.products.find(x => x.id === pid); return { id: pid, name: p ? p.name : pid, qty, price: p ? p.price : 0 }; });
+      state.pendingOrders.push({ saleId: `${roleCfg.deviceId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, time: new Date().toLocaleString('fr-FR'), table: t.name, note: t.note, total, items });
+      t.items = {}; t.note = ''; saveState(); renderCart(); renderTables(); openShiftQrModal();
+    }
+    function buildShiftPayload() {
+      const total = state.pendingOrders.reduce((s, o) => s + o.total, 0);
+      return { schema: 'maquis_shift_v1', shiftId: `${roleCfg.deviceId}_shift_${new Date().toISOString().slice(0, 10)}`, deviceId: roleCfg.deviceId, serverName: roleCfg.deviceName, exportedAt: new Date().toISOString(), ordersCount: state.pendingOrders.length, total, orders: state.pendingOrders };
+    }
+    function openShiftQrModal() {
+      const payload = buildShiftPayload(), jsonStr = JSON.stringify(payload);
+      document.getElementById('qr-shift-summary').textContent = `${payload.ordersCount} commande(s) • ${fmt(payload.total)} CFA (${roleCfg.deviceName})`;
+      document.getElementById('qr-payload-text').value = jsonStr;
+      const res = drawQrMatrix(document.getElementById('qr-canvas'), jsonStr, { cssSize: 240, quietZone: 4 });
+      document.getElementById('qr-meta-info').textContent = res
+        ? `QR v${res.version} (${res.size}×${res.size}) • ${res.byteLength} octets`
+        : 'Payload trop grand pour un seul QR : utilisez JSON ou Copier.';
+      document.getElementById('modal-qr-export').classList.remove('hidden');
+    }
+    function closeShiftQrModal() { document.getElementById('modal-qr-export').classList.add('hidden'); }
+    function downloadQrPng() {
+      const a = document.createElement('a');
+      a.download = `qr-cloture-${roleCfg.deviceName.toLowerCase().replace(/\s+/g, '-')}.png`;
+      a.href = document.getElementById('qr-canvas').toDataURL('image/png');
+      a.click();
+    }
+    function downloadShiftJson() {
+      const payload = buildShiftPayload(), blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `cloture-${roleCfg.deviceName.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    }
+    function copyShiftPayload() {
+      navigator.clipboard?.writeText(document.getElementById('qr-payload-text').value).then(() => alert('Code copié.')).catch(() => alert('Copie manuelle possible.'));
+    }
+    function openScanQrModal() { document.getElementById('qr-paste-input').value = ''; document.getElementById('qr-scan-status').textContent = 'Prêt à scanner ou coller un rapport serveur.'; document.getElementById('modal-qr-scan').classList.remove('hidden'); }
+    function closeScanQrModal() { stopQrCamera(); document.getElementById('modal-qr-scan').classList.add('hidden'); }
+    async function startQrCamera() {
+      try {
+        if (!('BarcodeDetector' in window)) { document.getElementById('qr-scan-status').textContent = 'BarcodeDetector indisponible : utilisez Import JSON ou collez.'; return; }
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qr-video'); video.srcObject = qrStream; await video.play();
+        document.getElementById('qr-scan-status').textContent = 'Caméra active...';
+        qrScanTimer = setInterval(async () => {
+          try { const codes = await detector.detect(video); if (codes?.[0]?.rawValue) { document.getElementById('qr-paste-input').value = codes[0].rawValue; stopQrCamera(); mergeShiftFromText(); } } catch (e) {}
+        }, 500);
+      } catch (e) { document.getElementById('qr-scan-status').textContent = 'Caméra refusée ou indisponible.'; }
+    }
+    function stopQrCamera() { if (qrScanTimer) { clearInterval(qrScanTimer); qrScanTimer = null; } if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; } }
+    function mergeShiftPayload(payload) {
+      if (!payload || !Array.isArray(payload.orders)) { alert('Rapport serveur invalide.'); return; }
+      const existing = new Set(state.history.map(h => h.id));
+      let addedCount = 0, addedRevenue = 0;
+      payload.orders.forEach(ord => {
+        if (!ord.saleId || existing.has(ord.saleId)) return;
+        existing.add(ord.saleId);
+        (ord.items || []).forEach(it => { const p = state.products.find(x => x.id === it.id) || state.products.find(x => x.name === it.name); if (p) p.stock = Math.max(0, p.stock - (Number(it.qty) || 0)); });
+        const saleTotal = Number(ord.total) || 0;
+        state.history.unshift({ id: ord.saleId, time: ord.time || new Date().toLocaleString('fr-FR'), table: `${ord.table || 'Table'} (${payload.serverName || 'Serveur'})`, note: ord.note || 'QR Sync', total: saleTotal, received: saleTotal, change: 0, items: ord.items || [] });
+        addedCount++; addedRevenue += saleTotal;
+      });
+      state.syncedShifts.unshift({ shiftId: payload.shiftId || ('shift_' + Date.now()), serverName: payload.serverName || 'Serveur', syncedAt: new Date().toLocaleString('fr-FR'), ordersAdded: addedCount, totalAdded: addedRevenue });
+      saveState(); renderSummary(); renderStock(); renderCatalog();
+      alert(`Synchronisation terminée : ${addedCount} commande(s) fusionnée(s) (${fmt(addedRevenue)} CFA).`);
+    }
+    function mergeShiftFromText() {
+      const raw = document.getElementById('qr-paste-input').value.trim(); if (!raw) return;
+      try { mergeShiftPayload(JSON.parse(raw)); closeScanQrModal(); } catch (e) { alert('JSON invalide.'); }
+    }
+    function openPayModal() {
+      const t = getActiveTable(), total = getTableTotal(t); if (total <= 0) return;
+      document.getElementById('pay-due').textContent = fmt(total) + ' CFA'; document.getElementById('pay-received').value = total;
+      const presets = [...new Set([total, Math.ceil(total / 1000) * 1000, 5000, 10000])].slice(0, 4);
+      document.getElementById('quick-cash').innerHTML = presets.map(v => `<button onclick="setCash(${v})" class="py-1.5 rounded-lg bg-slate-800 text-xs font-semibold text-white">${fmt(v)}</button>`).join('');
+      updateChange(); document.getElementById('modal-pay').classList.remove('hidden');
+    }
+    function closePayModal() { document.getElementById('modal-pay').classList.add('hidden'); }
+    function setCash(v) { document.getElementById('pay-received').value = v; updateChange(); }
+    function updateChange() {
+      const total = getTableTotal(getActiveTable()), rec = parseInt(document.getElementById('pay-received').value, 10) || 0;
+      document.getElementById('pay-change').textContent = fmt(Math.max(0, rec - total)) + ' CFA';
+    }
+    function confirmPayment() {
+      const t = getActiveTable(), total = getTableTotal(t), rec = parseInt(document.getElementById('pay-received').value, 10) || 0;
+      if (rec < total) { alert('Montant insuffisant.'); return; }
+      const items = Object.entries(t.items).map(([pid, qty]) => { const p = state.products.find(x => x.id === pid); if (p) p.stock = Math.max(0, p.stock - qty); return { id: pid, name: p ? p.name : pid, qty, price: p ? p.price : 0 }; });
+      state.history.unshift({ id: 'owner_' + Date.now(), time: new Date().toLocaleString('fr-FR'), table: t.name, note: t.note, total, received: rec, change: rec - total, items });
+      t.items = {}; t.note = ''; saveState(); closePayModal(); renderCart(); renderTables(); renderCatalog();
+    }
+    function printReceipt() {
+      const t = getActiveTable(), total = getTableTotal(t); if (total <= 0) { alert('Aucune commande.'); return; }
+      const lines = Object.entries(t.items).map(([pid, qty]) => { const p = state.products.find(x => x.id === pid); return `<tr><td>${qty}x ${p ? p.name : pid}</td><td style="text-align:right">${fmt((p ? p.price : 0) * qty)}</td></tr>`; }).join('');
+      const el = document.getElementById('print-area');
+      el.innerHTML = `<div style="font-family:monospace;max-width:300px;margin:auto"><h2 style="text-align:center;margin:0">MAQUIS CAISSE ABIDJAN</h2><p style="text-align:center;margin:4px 0;font-size:12px">${new Date().toLocaleString('fr-FR')}</p><p style="font-size:12px"><strong>${t.name}</strong> ${t.note ? '- ' + t.note : ''}</p><hr/><table style="width:100%;font-size:12px">${lines}</table><hr/><h3 style="text-align:right;margin:6px 0">TOTAL : ${fmt(total)} CFA</h3></div>`;
+      el.classList.remove('hidden'); window.print(); el.classList.add('hidden');
+    }
+    function renderStock() {
+      document.getElementById('stock-list').innerHTML = state.products.map(p => `<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0"><img src="${p.img || FALLBACK_IMG}" onerror="this.src=FALLBACK_IMG" onclick="openImageModal('${p.id}')" class="w-11 h-11 rounded-lg object-cover bg-slate-950 shrink-0" /><div class="min-w-0"><p class="font-semibold text-xs text-white truncate">${p.name}</p><p class="text-[11px] text-amber-400">${fmt(p.price)} • ${p.cat}</p></div></div>
+        <div class="flex items-center gap-1.5 shrink-0"><button onclick="adjustStock('${p.id}', -1)" class="w-7 h-7 rounded bg-slate-800 font-bold">−</button><span class="w-9 text-center text-xs font-bold">${p.stock}</span><button onclick="adjustStock('${p.id}', 1)" class="w-7 h-7 rounded bg-emerald-600 text-white font-bold">+</button><button onclick="adjustStock('${p.id}', 12)" class="px-2 h-7 rounded bg-slate-800 text-[10px] text-sky-400 font-bold">+12</button></div>
+      </div>`).join('');
+    }
+    function adjustStock(pid, delta) { const p = state.products.find(x => x.id === pid); if (!p) return; p.stock = Math.max(0, p.stock + delta); saveState(); renderStock(); renderCatalog(); }
+    function openImageModal(pid) { const p = state.products.find(x => x.id === pid); if (!p) return; document.getElementById('img-edit-id').value = p.id; document.getElementById('img-edit-title').textContent = p.name; document.getElementById('img-edit-preview').src = p.img || FALLBACK_IMG; document.getElementById('modal-image').classList.remove('hidden'); }
+    function closeImageModal() { document.getElementById('modal-image').classList.add('hidden'); }
+    async function handleImageEditUpload(e) { const file = e.target.files[0], pid = document.getElementById('img-edit-id').value; if (!file || !pid) return; const p = state.products.find(x => x.id === pid); if (p) { p.img = await compressImageFile(file); saveState(); document.getElementById('img-edit-preview').src = p.img; renderCatalog(); renderStock(); } }
+    function resetProductImage() { const pid = document.getElementById('img-edit-id').value, p = state.products.find(x => x.id === pid); if (p) { p.img = FALLBACK_IMG; saveState(); document.getElementById('img-edit-preview').src = p.img; renderCatalog(); renderStock(); } }
+    function openAddProductModal() { document.getElementById('modal-add-product').classList.remove('hidden'); }
+    function closeAddProductModal() { document.getElementById('modal-add-product').classList.add('hidden'); }
+    async function saveNewProduct() {
+      const name = document.getElementById('new-prod-name').value.trim(), price = parseInt(document.getElementById('new-prod-price').value, 10), stock = parseInt(document.getElementById('new-prod-stock').value, 10) || 0, cat = document.getElementById('new-prod-cat').value, file = document.getElementById('new-prod-photo').files[0];
+      if (!name || !price) { alert('Nom et prix requis.'); return; }
+      const img = file ? await compressImageFile(file) : FALLBACK_IMG;
+      state.products.push({ id: 'p_' + Date.now(), name, price, stock, cat, img }); saveState(); closeAddProductModal(); renderCatalog();
+    }
+    function exportCatalogJson() { const blob = new Blob([JSON.stringify({ schema: 'maquis_catalog_v1', products: state.products }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'catalogue-maquis-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
+    function handleImportCatalog(e) { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = ev => { try { const parsed = JSON.parse(ev.target.result); if (Array.isArray(parsed.products) && parsed.products.length) { state.products = parsed.products; saveState(); renderCategories(); renderCatalog(); alert('Catalogue importé.'); } } catch (err) { alert('Fichier invalide.'); } }; r.readAsText(file); }
+    function triggerImportJson() { document.getElementById('import-json-input').click(); }
+    function handleImportJson(e) { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = ev => { try { const parsed = JSON.parse(ev.target.result); if (parsed.schema === 'maquis_shift_v1') mergeShiftPayload(parsed); else alert('Fichier maquis_shift_v1 requis.'); } catch (err) { alert('JSON invalide.'); } }; r.readAsText(file); }
+    function renderSummary() {
+      const rev = state.history.reduce((s, h) => s + h.total, 0), open = state.tables.reduce((s, t) => s + getTableTotal(t), 0), usage = getLocalStorageUsage();
+      document.getElementById('sum-revenue').textContent = fmt(rev) + ' CFA'; document.getElementById('sum-count').textContent = state.history.length; document.getElementById('sum-open').textContent = fmt(open) + ' CFA';
+      document.getElementById('sum-storage').textContent = formatBytesKoMo(usage.totalBytes); document.getElementById('sum-storage-detail').textContent = `Caisse : ${formatBytesKoMo(usage.appBytes)}`;
+      document.getElementById('synced-shifts-list').innerHTML = !state.syncedShifts.length ? '<p class="text-slate-400 text-xs py-2">Aucun rapport serveur fusionné aujourd\'hui.</p>'
+        : state.syncedShifts.map(s => `<div class="py-2 flex items-center justify-between"><div><p class="font-semibold text-white text-xs">${s.serverName} • ${s.ordersAdded} commande(s)</p><p class="text-[11px] text-slate-400">${s.syncedAt}</p></div><span class="font-bold text-sky-400 text-xs">${fmt(s.totalAdded)} CFA</span></div>`).join('');
+      document.getElementById('history-list').innerHTML = !state.history.length ? '<p class="text-slate-400 text-xs py-4 text-center">Aucun encaissement enregistré.</p>'
+        : state.history.map(h => `<div class="py-2.5 flex items-center justify-between"><div><p class="font-semibold text-white text-xs">${h.table} ${h.note ? '• ' + h.note : ''}</p><p class="text-[11px] text-slate-400">${h.time}</p></div><span class="font-bold text-emerald-400 text-xs">${fmt(h.total)} CFA</span></div>`).join('');
+    }
+    function exportData() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'maquis-caisse-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); }
+    function resetAllDay() {
+      if (!confirm("Effacer l'historique du jour, les rapports fusionnés et vider les tables ouvertes ?")) return;
+      state.history = []; state.syncedShifts = []; state.pendingOrders = []; state.tables.forEach(t => { t.items = {}; t.note = ''; });
+      saveState(); renderSummary(); renderTables(); renderCart();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+
+    ensurePinRecord();
+    applyRoleUI();
+    renderTables();
+    renderCategories();
+    renderCatalog();
+    renderCart();
+  </script>
+</body>
+</html>
